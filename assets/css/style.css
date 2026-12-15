@@ -463,6 +463,26 @@ textarea{min-height:130px;resize:vertical}
   .team{grid-template-columns:repeat(3,1fr)}
   .logos{grid-template-columns:repeat(4,1fr)}
 }
+/* --- mobile section row: main sections always visible under the header --- */
+.mnav{display:none}
+@media (max-width:940px){
+  :root{--mnav-h:44px}
+  .mnav{display:block;border-top:1px solid rgba(255,255,255,.14)}
+  .mnav__list{display:flex;gap:6px;margin:0;padding:6px max(12px,3vw) 8px;list-style:none;
+    overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+  .mnav__list::-webkit-scrollbar{display:none}
+  .mnav__list a{display:block;white-space:nowrap;padding:7px 13px;border-radius:999px;
+    font-size:.82rem;line-height:1.2;color:rgba(255,255,255,.88);text-decoration:none;
+    border:1px solid rgba(255,255,255,.18);scroll-snap-align:start}
+  .mnav__list a[aria-current="page"]{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#fff}
+  .site-header.is-solid .mnav{border-top-color:var(--rule)}
+  .site-header.is-solid .mnav__list a{color:var(--ink-600);border-color:var(--line)}
+  .site-header.is-solid .mnav__list a[aria-current="page"]{background:var(--brand-50);border-color:rgba(63,64,148,.35);color:var(--brand-700)}
+  html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .mnav{border-top-color:rgba(14,18,34,.12)}
+  html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .mnav__list a{color:var(--ink-600);border-color:rgba(14,18,34,.16)}
+  html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .mnav__list a[aria-current="page"]{background:rgba(63,64,148,.10);color:var(--brand-700);border-color:rgba(63,64,148,.35)}
+}
 @media (max-width:940px){
   .nav-toggle{display:inline-flex}
   .header-actions .btn{display:none}
@@ -1317,7 +1337,7 @@ section.container:has(.stats){width:100%;max-width:none;padding:0}
 .site-footer a:hover{color:#fff}
 
 @media (max-width:900px){
-  .hero,.hero--page{margin-top:-120px;padding-top:120px}
+  .hero,.hero--page{margin-top:calc(-120px - var(--mnav-h));padding-top:calc(120px + var(--mnav-h))}
   .hero h1{max-width:20ch}
   .stats{grid-template-columns:1fr 1fr}
   .stats__item:nth-child(3){border-inline-start:0;border-top:1px solid var(--rule)}

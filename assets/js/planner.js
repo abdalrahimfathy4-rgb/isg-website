@@ -614,4 +614,11 @@
   resize();
   window.addEventListener("resize", function () { resize(); });
   setView("plan");
+  /* ---- public hooks for the export modules (added) ---- */
+  window.ISGPlanner = {
+    getState: function () { return { room: room, items: items, view: view }; },
+    catalog: CATALOG,
+    byId: byId,
+    render: function () { draw(); renderBom(); }
+  };
 })();

@@ -123,3 +123,17 @@
   }
   if (!reduce) window.setInterval(step, 5200);
 })();
+
+/* keep the current page's chip visible in the mobile section row (no page scroll) */
+(function () {
+  var row = document.querySelector(".mnav__list");
+  if (!row) return;
+  var cur = row.querySelector('a[aria-current="page"]');
+  if (!cur) return;
+  var move = function () {
+    var r = cur.getBoundingClientRect(), lr = row.getBoundingClientRect();
+    var delta = (r.left - lr.left) - (lr.width - r.width) / 2;
+    if (Math.abs(delta) > 2) { row.scrollLeft += delta; }
+  };
+  if (document.readyState === "complete") { move(); } else { window.addEventListener("load", move); }
+})();
