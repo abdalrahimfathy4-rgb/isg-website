@@ -1210,6 +1210,16 @@ body{background:var(--paper)}
 .site-header.is-solid .nav>li>a[aria-current="page"]{background:var(--brand-50);color:var(--brand-700)}
 .site-header.is-solid .lang-switch,.site-header.is-solid .theme-toggle{color:var(--ink-600);border-color:var(--line)}
 .site-header.is-solid .nav-toggle span,.site-header.is-solid .nav-toggle::before,.site-header.is-solid .nav-toggle::after{background:var(--ink-700)}
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .brand-text b{color:var(--ink-strong)}
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .brand-text span{color:var(--ink-400)}
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .nav>li>a{color:var(--ink-600)}
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .nav>li>a:hover{background:rgba(14,18,34,.06);color:var(--brand-700)}
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .nav>li>a[aria-current="page"]{background:rgba(63,64,148,.10);color:var(--brand-700)}
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .lang-switch,
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .theme-toggle{color:var(--ink-600);border-color:rgba(14,18,34,.18);background:transparent}
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .nav-toggle span,
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .nav-toggle::before,
+html:not([data-theme="dark"]) .page-plate .site-header:not(.is-solid) .nav-toggle::after{background:var(--ink-700)}
 .staging-bar{position:relative;z-index:85;min-height:var(--strip-h)}
 
 /* --- hero: full-bleed, giant type, automatic sequence ------------------- */
@@ -1366,6 +1376,8 @@ section.container:has(.stats){width:100%;max-width:none;padding:0}
    prefers-reduced-motion; without JS the page is complete and static.
    ========================================================================== */
 
+/* interior page heroes: the h1 sits mid-frame, so the scrim has to hold there */
+.hero:not(.hero--bp):not(.hero--plate) .hero__media::after{background:linear-gradient(200deg,rgba(8,11,26,.72) 0%,rgba(8,11,26,.52) 45%,rgba(8,11,26,.92) 100%)}
 /* --- blueprint hero ----------------------------------------------------- */
 body.page-bp{background:#0b1024}
 .hero--bp{margin-top:0;padding:calc(96px + 3vh) 0 clamp(48px,7vw,96px);min-height:min(100vh,940px);
