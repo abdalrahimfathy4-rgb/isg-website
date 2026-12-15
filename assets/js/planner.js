@@ -122,7 +122,8 @@
     var cw = canvas.width / dpr, ch = canvas.height / dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
-    ctx.fillStyle = "#ffffff";
+    var surface = getComputedStyle(document.documentElement).getPropertyValue("--surface").trim() || "#ffffff";
+    ctx.fillStyle = surface;
     ctx.fillRect(0, 0, cw, ch);
     if (view === "iso") drawIso(cw, ch); else drawPlan(cw, ch);
   }
@@ -607,6 +608,7 @@
   });
 
   /* ------------------------------------------------------------- init */
+  document.addEventListener("isg:theme", function () { draw(); });
   buildPalette();
   renderBom();
   resize();

@@ -89,6 +89,60 @@
     onScroll();
   }
 
+  /* ------------------------------------------------ theme (light default) */
+  var toggle = document.querySelector(".theme-toggle");
+  function currentTheme() {
+    return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  }
+  function paintToggle() {
+    if (!toggle) { return; }
+    toggle.setAttribute("aria-pressed", currentTheme() === "dark" ? "true" : "false");
+  }
+  if (toggle) {
+    paintToggle();
+    toggle.addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      if (next === "dark") { root.setAttribute("data-theme", "dark"); }
+      else { root.removeAttribute("data-theme"); }
+      try { localStorage.setItem("isg-theme", next); } catch (e) {}
+      paintToggle();
+      document.dispatchEvent(new CustomEvent("isg:theme", { detail: next }));
+    });
+  }
+  /* follow the system only while the visitor has made no choice */
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var saved = null;
+    try { saved = localStorage.getItem("isg-theme"); } catch (e) {}
+    if (!saved) {
+      var apply = function (e) {
+        if (e.matches) { root.setAttribute("data-theme", "dark"); }
+        else { root.removeAttribute("data-theme"); }
+        paintToggle();
+        document.dispatchEvent(new CustomEvent("isg:theme", { detail: currentTheme() }));
+      };
+      if (mq.addEventListener) { mq.addEventListener("change", apply); }
+      else if (mq.addListener) { mq.addListener(apply); }
+    }
+  }
+
+  /* ------------------------------------------------------ scroll progress */
+  var bar = document.querySelector(".scroll-progress span");
+  if (bar) {
+    var ticking2 = false;
+    var updateBar = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+      bar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+      ticking2 = false;
+    };
+    window.addEventListener("scroll", function () {
+      if (!ticking2) { ticking2 = true; requestAnimationFrame(updateBar); }
+    }, { passive: true });
+    updateBar();
+  }
+
   /* ------------------------------------------- quiet page-enter transition */
   if (!reduce) {
     root.classList.add("page-in");
