@@ -11,7 +11,9 @@
   var SELECTOR = [
     ".section-head", ".card", ".step", ".pcard", ".person", ".article", ".quote",
     ".split__media", ".split__body", ".gallery figure", ".stats__item", ".logos img",
-    ".timeline li", ".cta-band", ".panel", ".canvas-wrap"
+    ".timeline li", ".cta-band", ".panel", ".canvas-wrap",
+    ".case", ".case__media", ".erow", ".pset", ".partner", ".chapter",
+    ".evolve-section", ".pair__fig", ".article-body img"
   ].join(",");
 
   function reveal(targets) {
@@ -149,5 +151,74 @@
   if (!reduce) {
     root.classList.add("page-in");
     window.setTimeout(function () { root.classList.add("page-in-done"); }, 520);
+  }
+})();
+
+/* ==========================================================================
+   v5 motion: scroll-driven plan-to-reality, pointer depth, live preference.
+   Additive and optional: nothing here is required to read the page.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var mqReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var reduce = mqReduce && mqReduce.matches;
+  var fine = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)").matches : false;
+  var narrow = window.matchMedia ? window.matchMedia("(max-width: 900px)").matches : false;
+
+  /* ---- the drawing becomes the room, driven by scroll position --------- */
+  var sections = [].slice.call(document.querySelectorAll("[data-evolve]"));
+  if (sections.length && !reduce && !narrow) {
+    var frame = null;
+    var update = function () {
+      var vh = window.innerHeight;
+      sections.forEach(function (sec) {
+        var stage = sec.querySelector(".evolve__stage");
+        if (!stage) { return; }
+        var box = sec.getBoundingClientRect();
+        var runway = box.height - stage.offsetHeight;
+        var p = runway > 0 ? (-box.top + vh * 0.12) / runway : 0;
+        p = Math.max(0, Math.min(1, p));
+        /* hold the drawing, then swap, then hold the room */
+        var q = Math.max(0, Math.min(1, (p - 0.28) / 0.42));
+        var eased = q * q * (3 - 2 * q);
+        var plan = sec.querySelector(".evolve__frame--plan");
+        var photo = sec.querySelector(".evolve__frame--photo");
+        var capPlan = sec.querySelector(".evolve__cap--plan");
+        var capPhoto = sec.querySelector(".evolve__cap--photo");
+        if (plan) { plan.style.opacity = String(1 - eased); }
+        if (photo) { photo.style.opacity = String(eased); photo.style.transform = "scale(" + (1.05 - 0.05 * eased) + ")"; }
+        if (capPlan) { capPlan.style.opacity = String(1 - eased); }
+        if (capPhoto) { capPhoto.style.opacity = String(eased); }
+      });
+      frame = null;
+    };
+    var onScroll = function () { if (!frame) { frame = requestAnimationFrame(update); } };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
+  }
+
+  /* ---- pointer depth on cards (desktop pointers only) ------------------ */
+  if (fine && !reduce) {
+    [].slice.call(document.querySelectorAll(".pcard, .pset, .case")).forEach(function (el) {
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        var dx = (e.clientX - r.left) / r.width - 0.5;
+        var dy = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = "perspective(900px) rotateX(" + (-dy * 3.2).toFixed(2) + "deg) rotateY(" + (dx * 3.2).toFixed(2) + "deg) translateY(-2px)";
+      });
+      el.addEventListener("pointerleave", function () { el.style.transform = ""; });
+    });
+  }
+
+  /* ---- follow a change of the OS setting without a reload -------------- */
+  if (mqReduce && mqReduce.addEventListener) {
+    mqReduce.addEventListener("change", function (e) {
+      if (e.matches) {
+        document.documentElement.classList.remove("anim");
+        document.querySelectorAll(".evolve__frame--photo").forEach(function (f) { f.style.opacity = ""; f.style.transform = ""; });
+        document.querySelectorAll(".evolve__frame--plan").forEach(function (f) { f.style.opacity = ""; });
+      }
+    });
   }
 })();
