@@ -583,7 +583,7 @@ h4{font-size:.9375rem;font-weight:600;letter-spacing:.01em}
 .brand img{width:44px;height:44px;padding:2px;background:transparent}
 .brand-text{padding-inline-start:var(--s-4);margin-inline-start:var(--s-4);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
 .brand-text b{font-size:1rem;font-weight:600;color:var(--text-strong);letter-spacing:-.01em;line-height:1.3}
-.brand-text span{font-size:.625rem;letter-spacing:.2em;color:var(--ink-400);font-weight:600;text-transform:uppercase;line-height:1.2}
+.brand-text span{font-size:.625rem;letter-spacing:.2em;color:var(--ink-500);font-weight:600;text-transform:uppercase;line-height:1.2}
 .nav>li>a{font-size:.875rem;font-weight:500;color:var(--ink-600);padding:9px 11px;border-radius:var(--r-sm)}
 .nav>li>a:hover{background:var(--brand-50);color:var(--brand-700)}
 .nav>li>a[aria-current="page"]{background:var(--brand-50);color:var(--brand-700);font-weight:600}
@@ -700,7 +700,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand-500);box-shadow
 /* ---- planner ---- */
 .panel{border-radius:var(--r);border-color:var(--line);padding:var(--s-5)}
 .panel h3{font-size:.9375rem;font-weight:600}
-.panel h4{font-size:.75rem;letter-spacing:.08em;color:var(--ink-400)}
+.panel h4{font-size:.75rem;letter-spacing:.08em;color:var(--ink-500)}
 .pal-item{border-radius:var(--r-sm);font-size:.875rem;padding:10px 12px}
 .pal-item:hover{border-color:var(--brand-400);background:var(--brand-50)}
 .pal-item b{font-size:.875rem;font-weight:600}
@@ -976,3 +976,192 @@ html[lang="en"] .card:hover .card__more::after{transform:translateX(4px)}
   [data-theme="dark"] body{background:#fff;color:#000}
   .theme-toggle{display:none}
 }
+
+
+/* ==========================================================================
+   v3 — layered background system and signature geometry
+   Everything here is drawn from the mark itself: the badge ring, the
+   graduated arc with its tick marks, the three orbital ellipses, and the
+   folded band. Colours are the two sampled mark colours on the existing
+   neutral scale. No new hues.
+   ========================================================================== */
+
+:root{
+  --canvas:#f3f5fc;
+  --layer-line:rgba(90,91,176,.55);
+  --layer-violet:rgba(107,47,150,.5);
+  --layer-op:1;
+  --svg-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='%235a5bb0' stroke-width='1'/%3E%3C/svg%3E");
+  --svg-dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='1.6' cy='1.6' r='1.1' fill='%235a5bb0'/%3E%3C/svg%3E");
+  --svg-ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Ccircle cx='300' cy='300' r='298' fill='none' stroke='%235a5bb0' stroke-width='1.5'/%3E%3Ccircle cx='300' cy='300' r='236' fill='none' stroke='%236b2f96' stroke-width='1'/%3E%3C/svg%3E");
+  --svg-ticks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'%3E%3Ccircle cx='300' cy='300' r='286' fill='none' stroke='%235a5bb0' stroke-width='7' stroke-dasharray='3 24' stroke-linecap='round'/%3E%3C/svg%3E");
+  --svg-orbitals:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cg fill='none' stroke='%236b2f96' stroke-width='1.2'%3E%3Cellipse cx='200' cy='200' rx='150' ry='56'/%3E%3Cellipse cx='200' cy='200' rx='150' ry='56' transform='rotate(60 200 200)'/%3E%3Cellipse cx='200' cy='200' rx='150' ry='56' transform='rotate(120 200 200)'/%3E%3C/g%3E%3Ccircle cx='200' cy='200' r='7' fill='%235a5bb0'/%3E%3C/svg%3E");
+  --svg-band:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 260'%3E%3Cpath d='M28 34h196a18 18 0 0 1 18 18v34a18 18 0 0 1-18 18H92a18 18 0 0 0-18 18v34a18 18 0 0 0 18 18h176' fill='none' stroke='%236b2f96' stroke-width='13' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+[data-theme="dark"]{
+  --canvas:#0b0f1c;
+  --layer-op:1.15;
+}
+
+body{background:var(--canvas)}
+
+/* one shared layer engine: every section can carry two decorative layers */
+.section{position:relative;isolation:isolate}
+.section > .container{position:relative;z-index:1}
+.section::before,.section::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:var(--l1,none),var(--l2,none);
+  background-position:var(--p1,center),var(--p2,center);
+  background-size:var(--s1,cover),var(--s2,cover);
+  background-repeat:no-repeat,no-repeat;
+  opacity:calc(var(--o1,1) * var(--layer-op));
+}
+
+/* --- variant: quiet tint with a fine scientific grid -------------------- */
+.section--tint,
+main > .section:nth-of-type(3n+1):not(.section--grad):not(.section--mist){
+  --fill:linear-gradient(180deg,#ffffff 0%,#eceffa 100%);
+  --l1:var(--svg-grid);
+  --p1:right -30px top -40px;
+  --s1:440px 440px;
+  --o1:.55;
+  background:var(--fill);
+}
+
+/* --- variant: ambient mesh with the orbital mark ------------------------ */
+.section--mesh,
+main > .section:nth-of-type(3n+2):not(.section--grad):not(.section--mist){
+  --fill:
+    radial-gradient(760px 420px at 88% -12%,rgba(107,47,150,.16),transparent 70%),
+    radial-gradient(680px 380px at 4% 112%,rgba(65,66,152,.18),transparent 72%),
+    linear-gradient(180deg,#fbfcff,#eef1fb);
+  --l1:var(--svg-orbitals);
+  --p1:right -70px center;
+  --s1:560px 560px;
+  --o1:.40;
+  --l2:var(--svg-dots);
+  --p2:left 6% top 20%;
+  --s2:22px 22px;
+  --o2:.22;
+  background:var(--fill);
+}
+
+/* --- variant: badge ring bleeding off the edge, ticked arc opposite ----- */
+.section--arc,
+main > .section:nth-of-type(3n+3):not(.section--grad):not(.section--mist){
+  --fill:linear-gradient(180deg,#eef1fb 0%,#f7f8fd 60%,#eef1fb 100%);
+  --l1:var(--svg-ring);
+  --p1:-250px -190px;
+  --s1:760px 760px;
+  --o1:.60;
+  --l2:var(--svg-ticks);
+  --p2:right -180px bottom -240px;
+  --s2:640px 640px;
+  --o2:.45;
+  background:var(--fill);
+}
+
+/* --- variant: folded band, for closing or side-by-side blocks ----------- */
+.section--band{
+  --fill:linear-gradient(180deg,var(--canvas) 0%,#f3f4fb 100%);
+  --l1:var(--svg-band);
+  --p1:right -120px top -90px;
+  --s1:340px 280px;
+  --o1:.10;
+  background:var(--fill);
+}
+
+/* --- the existing mist and gradient sections join the same language ----- */
+.section--mist{
+  background:
+    radial-gradient(620px 320px at 100% 0,rgba(65,66,152,.07),transparent 70%),
+    var(--surface-2);
+  border-block:1px solid var(--line);
+}
+.section--mist::after{
+  background-image:var(--svg-grid);
+  background-position:left -20px bottom -30px;
+  background-size:320px 320px;
+  opacity:.22;
+}
+.section--grad::before{
+  background-image:var(--svg-ring),var(--svg-orbitals);
+  background-position:right -180px top -220px,left -120px bottom -160px;
+  background-size:720px 720px,420px 420px;
+  opacity:.30;
+}
+.section--grad::after{
+  background-image:var(--svg-ticks);
+  background-position:right -140px bottom -200px;
+  background-size:520px 520px;
+  opacity:.22;
+}
+
+/* --- the hero carries the same geometry, above its photograph ----------- */
+.hero::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:var(--svg-ticks),var(--svg-orbitals);
+  background-position:left -170px bottom -260px,right -60px top 12%;
+  background-size:560px 560px,380px 380px;
+  opacity:.16;
+}
+
+/* --- dark theme keeps the layers but lets them glow a little ------------ */
+[data-theme="dark"] .section--tint,
+[data-theme="dark"] .section--mesh,
+[data-theme="dark"] .section--arc,
+[data-theme="dark"] .section--band{--fill:transparent}
+[data-theme="dark"] main > .section:nth-of-type(3n+1):not(.section--grad):not(.section--mist){
+  --fill:linear-gradient(180deg,#0d1223 0%,var(--canvas) 100%);
+}
+[data-theme="dark"] main > .section:nth-of-type(3n+2):not(.section--grad):not(.section--mist){
+  --fill:
+    radial-gradient(760px 420px at 88% -12%,rgba(107,47,150,.20),transparent 70%),
+    radial-gradient(680px 380px at 4% 112%,rgba(65,66,152,.22),transparent 72%),
+    var(--canvas);
+}
+[data-theme="dark"] main > .section:nth-of-type(3n+3):not(.section--grad):not(.section--mist){
+  --fill:var(--canvas);
+}
+[data-theme="dark"] .section--mist{
+  background:
+    radial-gradient(620px 320px at 100% 0,rgba(107,47,150,.16),transparent 70%),
+    #0e1324;
+}
+
+/* --- editorial photography: bigger frames, calmer grade ----------------- */
+.pcard{min-height:420px;border-radius:var(--r-lg)}
+.pcard__body{padding:var(--s-6)}
+.pcard__body h3{font-size:1.1875rem}
+.split__media{border-radius:var(--r-xl);box-shadow:var(--e-2),0 0 0 1px var(--line)}
+.split__media img{aspect-ratio:5/4}
+.card{border-radius:var(--r-lg)}
+
+/* --- the geometry drifts, unless motion is not wanted ------------------- */
+@media (prefers-reduced-motion:no-preference){
+  .section::before,.section::after{transition:opacity 600ms var(--ease)}
+  main > .section:nth-of-type(3n+2):not(.section--grad):not(.section--mist)::before{
+    animation:layerDrift 30s ease-in-out infinite alternate;
+  }
+  main > .section:nth-of-type(3n+3):not(.section--grad):not(.section--mist)::before{
+    animation:layerDrift 38s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes layerDrift{
+    from{transform:translate3d(0,0,0)}
+    to{transform:translate3d(-16px,12px,0)}
+  }
+}
+
+/* --- cards sit on the new canvas: give them a surface of their own ------ */
+.card{
+  background:linear-gradient(180deg,#ffffff 0%,#fbfbfe 100%);
+  border:1px solid var(--line);
+  box-shadow:var(--e-1);
+}
+.card__icon{
+  background:linear-gradient(150deg,var(--brand-50),#ffffff);
+  border:1px solid var(--brand-100);
+  color:var(--brand-700);
+}
+[data-theme="dark"] .card{background:linear-gradient(180deg,#131a2e 0%,#0f1526 100%);border-color:#1e2740}
+[data-theme="dark"] .card__icon{background:linear-gradient(150deg,#182041,#101731);border-color:#243055;color:#c9cbf5}
