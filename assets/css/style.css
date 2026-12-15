@@ -411,12 +411,13 @@ textarea{min-height:130px;resize:vertical}
 #printArea{display:none}
 @media print{
   body{background:#fff}
-  .site-header,.staging-bar,.site-footer,.no-print,.skip-link{display:none!important}
+  .site-header,.staging-bar,.site-footer,.no-print,.skip-link,.hero,.planner-help,.scroll-progress,.breadcrumb{display:none!important}
   #printArea{display:block}
   .print-sheet{padding:0;color:#000}
   .print-sheet h1{font-size:20pt;margin-bottom:4px}
   .print-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #333;padding-bottom:10px;margin-bottom:16px}
   .print-head img{width:64px;height:64px}
+  .print-head__brand{font-size:20pt;font-weight:800;margin-bottom:4px}
   .print-table{width:100%;border-collapse:collapse;font-size:10.5pt;margin-top:12px}
   .print-table th,.print-table td{border:1px solid #999;padding:6px 8px;text-align:start}
   .print-table th{background:#eee}
