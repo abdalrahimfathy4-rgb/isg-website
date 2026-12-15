@@ -4,16 +4,27 @@
 (function () {
   "use strict";
 
-  var LAYERS = [
-    { name: "ROOM",     color: 7 },
-    { name: "BENCHES",  color: 5 },
-    { name: "SAFETY",   color: 1 },
-    { name: "STORAGE",  color: 3 },
-    { name: "WET",      color: 4 },
-    { name: "SEATING",  color: 6 },
-    { name: "LABELS",   color: 2 }
-  ];
-  var CAT_LAYER = { benches: "BENCHES", safety: "SAFETY", storage: "STORAGE", wet: "WET", seating: "SEATING" };
+  /* الطبقات تُبنى من تصنيفات الكتالوج نفسها، فأي منتج أو تصنيف جديد
+     يدخل الملف بلا تعديل كود. الألوان أرقام أوتوكاد القياسية. */
+  var LAYER_COLORS = [5, 1, 3, 4, 6];
+
+  function buildLayers(productsById) {
+    var byCat = {}, order = [];
+    Object.keys(productsById || {}).forEach(function (k) {
+      var p = productsById[k];
+      if (!p || !p.cat || byCat[p.cat]) return;
+      byCat[p.cat] = {
+        name: String(p.cat).toUpperCase().replace(/[^A-Z0-9_]/g, "_"),
+        color: LAYER_COLORS[order.length % LAYER_COLORS.length]
+      };
+      order.push(p.cat);
+    });
+    var list = [{ name: "ROOM", color: 7 }];
+    order.forEach(function (c) { list.push(byCat[c]); });
+    list.push({ name: "MISC", color: 8 });
+    list.push({ name: "LABELS", color: 2 });
+    return { list: list, byCat: byCat };
+  }
 
   function n(v) { return (Math.round(v * 1000) / 1000).toString(); }
 
@@ -52,8 +63,9 @@
       "0", "ENDSEC");
 
     // TABLES / LAYERS
-    out.push("0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", String(LAYERS.length));
-    LAYERS.forEach(function (l) {
+    var lay = buildLayers(productsById);
+    out.push("0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", String(lay.list.length));
+    lay.list.forEach(function (l) {
       out.push("0", "LAYER", "2", l.name, "70", "0", "62", String(l.color), "6", "CONTINUOUS");
     });
     out.push("0", "ENDTAB", "0", "ENDSEC");
@@ -77,10 +89,10 @@
       var swap = (it.rot % 180) !== 0;
       var fw = swap ? it.d : it.w, fd = swap ? it.w : it.d;
       var x = it.x, y = H - (it.y + fd);           // عكس المحور الرأسي لأن DXF يصعد لأعلى
-      var layer = CAT_LAYER[p.cat] || "BENCHES";
+      var layer = lay.byCat[p.cat] ? lay.byCat[p.cat].name : "MISC";
       rect(out, layer, x, y, fw, fd);
       if (!tagOf[it.pid]) { tag++; tagOf[it.pid] = tag; }
-      var label = tagOf[it.pid] + " " + ascii(p.name_en || p.id).toUpperCase();
+      var label = tagOf[it.pid] + " " + ascii(p.en || p.id).toUpperCase();
       if (fw > 300 && fd > 150) text(out, "LABELS", x + 40, y + fd / 2, Math.min(120, fd / 6), label);
     });
 
@@ -98,5 +110,5 @@
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 800);
   }
 
-  window.DXF = { build: build, save: save, layers: LAYERS };
+  window.DXF = { build: build, save: save, layers: function (byIdMap) { return buildLayers(byIdMap).list; } };
 })();
