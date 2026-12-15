@@ -107,3 +107,19 @@
     });
   }
 })();
+
+/* hero sequence: cross-fade the photographs when a page carries more than one */
+(function () {
+  var slides = [].slice.call(document.querySelectorAll(".hero__slide"));
+  if (slides.length < 2) return;
+  var dots = [].slice.call(document.querySelectorAll(".hero__dots i"));
+  var i = 0, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function step() {
+    slides[i].classList.remove("is-on");
+    if (dots[i]) dots[i].classList.remove("is-on");
+    i = (i + 1) % slides.length;
+    slides[i].classList.add("is-on");
+    if (dots[i]) dots[i].classList.add("is-on");
+  }
+  if (!reduce) window.setInterval(step, 5200);
+})();

@@ -76,12 +76,14 @@
   /* --------------------------------------------- header condense on scroll */
   var header = document.querySelector(".site-header");
   if (header) {
+    header.classList.toggle("is-solid", window.scrollY > 60);
     var ticking = false;
     var onScroll = function () {
       if (ticking) { return; }
       ticking = true;
       requestAnimationFrame(function () {
         header.classList.toggle("is-condensed", window.scrollY > 12);
+        header.classList.toggle("is-solid", window.scrollY > 60);
         ticking = false;
       });
     };
