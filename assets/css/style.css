@@ -1595,3 +1595,29 @@ html.anim .pcard.is-tilt{transition:transform .18s ease-out}
   .evolve__cap{position:static;opacity:1;transition:none}
   .evolve__cap--plan,.evolve__cap--photo{opacity:1}
 }
+
+/* --- group marks: real ISG + ARIAS logos, slot left for the third company --- */
+.erows--marks .erow{grid-template-columns:44px 56px 1.05fr 1.35fr auto}
+.erow__mark{display:flex;align-items:center;justify-content:center}
+.erow__mark img{display:block;width:44px;height:44px;border-radius:50%}
+.erow__mark--pending span{display:block;width:44px;height:44px;border-radius:50%;
+  border:1px dashed rgba(63,64,148,.45);background:rgba(63,64,148,.04)}
+.group-marks{display:flex;flex-wrap:wrap;align-items:flex-start;gap:clamp(10px,2vw,18px);margin:16px 0 18px}
+.gmark{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px}
+.gmark img{display:block;width:44px;height:44px;border-radius:50%}
+.gmark i{font-style:normal;font-size:.7rem;line-height:1.25;text-align:center;color:rgba(255,255,255,.8)}
+.gmark__ph{display:block;width:44px;height:44px;border-radius:50%;
+  border:1px dashed rgba(255,255,255,.38);background:rgba(255,255,255,.05)}
+[data-theme="light"] .gmark i,.gmark i{color:rgba(255,255,255,.72)}
+@media (max-width:900px){
+  .erows--marks .erow{grid-template-columns:44px 1fr;grid-template-areas:"m t" "d d" "a a";row-gap:6px}
+  .erows--marks .erow__mark{grid-area:m}
+  .erows--marks .erow__n{display:none}
+}
+
+/* company mark in the page hero */
+.hero__mark{margin-bottom:14px;line-height:0}
+.hero__mark img{display:block;width:56px;height:56px;border-radius:50%}
+.hero__mark--pending span{display:block;width:56px;height:56px;border-radius:50%;
+  border:1px dashed rgba(255,255,255,.5);background:rgba(255,255,255,.06)}
+.hero--plate .hero__mark--pending span{border-color:rgba(63,64,148,.45);background:rgba(63,64,148,.05)}
