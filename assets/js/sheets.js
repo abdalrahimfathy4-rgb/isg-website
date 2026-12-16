@@ -177,6 +177,35 @@
     ctx.strokeStyle = C.navy; ctx.lineWidth = m(1.3);
     ctx.strokeRect(X(0), Y(0), dw, dh);
 
+    // doors and windows, exactly where the client placed them
+    (room.openings || []).forEach(function (op) {
+      var a, b, r = op.w * s;
+      if (op.wall === "n" || op.wall === "s") {
+        var yy = op.wall === "n" ? 0 : room.d;
+        a = { x: X(op.at), y: Y(yy) }; b = { x: X(op.at + op.w), y: Y(yy) };
+      } else {
+        var xx = op.wall === "w" ? 0 : room.w;
+        a = { x: X(xx), y: Y(op.at) }; b = { x: X(xx), y: Y(op.at + op.w) };
+      }
+      ctx.save();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = m(1.9);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      if (op.kind === "door") {
+        ctx.strokeStyle = "#8a6a2a"; ctx.lineWidth = m(0.25);
+        var s0 = 0, e0 = Math.PI / 2;
+        if (op.wall === "s") { s0 = -Math.PI / 2; e0 = 0; }
+        if (op.wall === "e") { s0 = Math.PI / 2; e0 = Math.PI; }
+        ctx.beginPath(); ctx.arc(a.x, a.y, r, s0, e0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      } else {
+        ctx.strokeStyle = "#2f6ba8"; ctx.lineWidth = m(0.55);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      ctx.restore();
+    });
+
     // dimensions
     ctx.strokeStyle = C.muted; ctx.lineWidth = m(0.18);
     var dy = Y(room.d) + m(12);

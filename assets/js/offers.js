@@ -19,6 +19,13 @@
 
   function L(ar, en) { return S.AR() ? ar : en; }
 
+  // W x D x H in cm, using the printed values (a printed range stays a range)
+  function sizeText(g) {
+    var p = g.p || {};
+    function f(v, mm) { return (v !== undefined && v !== null && String(v).length) ? String(v) : String(Math.round(mm / 10)); }
+    return f(p.wl, g.w) + " × " + f(p.dl, g.d) + " × " + f(p.hl, g.h);
+  }
+
   function header(P, snap, docTitle, docNo, dateStr) {
     var ctx = P.ctx, W = m(210);
     ctx.fillStyle = C.navy;
@@ -48,7 +55,7 @@
     var ctx = P.ctx, W = m(210), x = m(12), w = W - m(24), rowH = m(8.5);
     var rows = [
       [L("العميل", "Client"), snap.quote.clientName || "—", L("الجهة / الشركة", "Company"), snap.quote.clientCompany || "—"],
-      [L("المشروع", "Project"), snap.quote.projectName || "—", L("مساحة الغرفة", "Room"), (snap.room.w / 1000).toFixed(2) + " × " + (snap.room.d / 1000).toFixed(2) + L(" م", " m")],
+      [L("المشروع", "Project"), snap.quote.projectName || "—", L("مساحة الغرفة (م)", "Room (m)"), (snap.room.w / 1000).toFixed(2) + " × " + (snap.room.d / 1000).toFixed(2) + " × " + ((snap.room.h || 2800) / 1000).toFixed(2)],
       [L("عدد القطع", "Items"), String(t.count) + L(" قطعة", ""), L("عدد البنود", "Line items"), String(snap.groups.length)]
     ];
     var cw = [w * 0.16, w * 0.34, w * 0.16, w * 0.34];
@@ -57,8 +64,10 @@
       for (var c = 0; c < 4; c++) {
         cx -= cw[c];
         S.box(ctx, cx, ry, cw[c], rowH, { fill: c % 2 === 0 ? "#f4f5fb" : "#ffffff", stroke: C.line, lw: m(0.18) });
+        // values that are just a dimension pair (e.g. "6.00 × 4.00") are drawn LTR, otherwise bidi reverses them
+        var isDim = /^[0-9.]+(\s*×\s*[0-9.]+)+$/.test(String(row[c]));
         S.text(ctx, row[c], cx + cw[c] - m(2), ry + rowH / 2,
-          { size: c % 2 === 0 ? 6.4 : 7, weight: c % 2 === 0 ? 400 : 700, color: c % 2 === 0 ? C.muted : C.ink, maxWidth: cw[c] - m(4) });
+          { size: c % 2 === 0 ? 6.4 : 7, weight: c % 2 === 0 ? 400 : 700, color: c % 2 === 0 ? C.muted : C.ink, maxWidth: cw[c] - m(4), ltr: isDim });
       }
     });
     return y + rows.length * rowH;
@@ -91,7 +100,7 @@
       var vals = cols.map(function (c) { return c.get(g, idx); });
       cols.forEach(function (c, j) {
         S.text(ctx, vals[j], c2 - (c.align === "right" ? m(1.6) : c.w / 2), ry + rowH / 2,
-          { size: 6.6, weight: j === 1 ? 600 : 400, color: C.ink, align: c.align || "center", maxWidth: c.w - m(2.5) });
+          { size: 6.6, weight: j === 1 ? 600 : 400, color: C.ink, align: c.align || "center", maxWidth: c.w - m(2.5), ltr: !!c.ltr });
         c2 -= c.w;
       });
       ry += rowH;
@@ -151,8 +160,9 @@
     var note = S.priceNote();
     var cols = [
       { head: "#", w: m(10), get: function (g, i) { return String(i + 1); } },
-      { head: L("البند", "Item"), w: m(74), align: "right", get: function (g) { return g.p ? (S.AR() ? g.p.ar : g.p.en) : g.pid; } },
-      { head: L("المقاس (سم)", "Size (cm)"), w: m(38), get: function (g) { return Math.round(g.w / 10) + " × " + Math.round(g.d / 10) + " × " + Math.round(g.h / 10); } },
+      { head: L("البند", "Item"), w: m(54), align: "right", get: function (g) { return g.p ? (S.AR() ? g.p.ar : g.p.en) : g.pid; } },
+      { head: L("الكود", "Code"), w: m(20), ltr: true, get: function (g) { return g.p && g.p.model ? g.p.model : "—"; } },
+      { head: L("المقاس (سم)", "Size (cm)"), w: m(38), ltr: true, get: sizeText },
       { head: L("العدد", "Qty"), w: m(16), get: function (g) { return String(g.count); } },
       { head: L("سعر الوحدة", "Unit price"), w: m(24), get: function (g) { return g.price == null ? "—" : S.money(g.price); } },
       { head: L("الإجمالي", "Total"), w: m(24), get: function (g) { return g.price == null ? "—" : S.money(g.price * g.count); } }
@@ -265,15 +275,30 @@
     y2 += m(4);
     var cols2 = [
       { head: "#", w: m(10), get: function (g, i) { return String(i + 1); } },
-      { head: L("البند", "Item"), w: m(96), align: "right", get: function (g) { return g.p ? (S.AR() ? g.p.ar : g.p.en) : g.pid; } },
-      { head: L("المقاس (سم)", "Size (cm)"), w: m(50), get: function (g) { return Math.round(g.w / 10) + " × " + Math.round(g.d / 10) + " × " + Math.round(g.h / 10); } },
+      { head: L("البند", "Item"), w: m(76), align: "right", get: function (g) { return g.p ? (S.AR() ? g.p.ar : g.p.en) : g.pid; } },
+      { head: L("الكود", "Code"), w: m(20), ltr: true, get: function (g) { return g.p && g.p.model ? g.p.model : "—"; } },
+      { head: L("المقاس (سم)", "Size (cm)"), w: m(50), ltr: true, get: sizeText },
       { head: L("العدد", "Qty"), w: m(30), get: function (g) { return String(g.count); } }
     ];
     y2 = itemTable(P2, y2, snap, cols2) + m(4);
     S.text(P2.ctx, L("المواصفات التفصيلية لكل بند حسب كتالوج منتجات ISG المعتمد.",
       "Detailed specifications for each item follow the approved ISG product catalogue."),
       m(198), y2, { size: 7, color: C.muted });
-    y2 += m(8);
+    y2 += m(6);
+    var ops = (snap.room && snap.room.openings) || [];
+    if (ops.length) {
+      var fmt = function (o) { return Math.round(o.w / 10) + "×" + Math.round(o.h / 10); };
+      var doors = ops.filter(function (o) { return o.kind === "door"; });
+      var wins = ops.filter(function (o) { return o.kind === "window"; });
+      var line = L("الأبواب والشبابيك كما حددها العميل: ", "Doors and windows as set by the client: ") +
+        (doors.length ? L(doors.length + " باب (" + doors.map(fmt).join("، ") + " سم)",
+                          doors.length + " door(s) (" + doors.map(fmt).join(", ") + " cm)") : L("لا أبواب", "no doors")) +
+        " · " +
+        (wins.length ? L(wins.length + " شباك (" + wins.map(fmt).join("، ") + " سم)",
+                         wins.length + " window(s) (" + wins.map(fmt).join(", ") + " cm)") : L("لا شبابيك", "no windows"));
+      S.text(P2.ctx, line, m(198), y2, { size: 7, color: C.muted, maxWidth: m(186) });
+      y2 += m(8);
+    }
 
     S.text(P2.ctx, L("التخطيط المقترح", "Proposed layout"), m(198), y2, { size: 9, weight: 800, color: C.navy });
     y2 += m(3);

@@ -68,13 +68,25 @@
   <div class="planner" id="planner">
     <aside class="panel no-print">
       <h3>Room size</h3>
-      <div class="form-row" style="gap:10px">
+      <div class="room-grid">
         <div class="field"><label for="roomW">Width (m)</label><input id="roomW" type="number" min="2" max="30" step="0.5" value="6"></div>
         <div class="field"><label for="roomD">Depth (m)</label><input id="roomD" type="number" min="2" max="30" step="0.5" value="4"></div>
+        <div class="field"><label for="roomH">Height (m)</label><input id="roomH" type="number" min="2" max="6" step="0.1" value="2.8"></div>
+      </div>
+      <h4>Doors & windows</h4>
+      <div class="op-list" id="openings"></div>
+      <div class="op-add">
+        <button class="tool-btn" type="button" id="btnAddDoor">+ Door</button>
+        <button class="tool-btn" type="button" id="btnAddWindow">+ Window</button>
       </div>
       <h4>Furniture & equipment</h4>
+      <div class="pal-search">
+        <input id="palSearch" class="input" type="search" placeholder="Search by name or model" aria-label="Search by name or model" autocomplete="off">
+      </div>
+      <div class="pal-chips" id="palChips" role="group" aria-label="Product categories"></div>
       <div class="palette" id="palette"></div>
-      <div class="badge-note" style="margin-top:14px">Prices appear after management approval</div>
+      <p class="pal-foot">Can't find a product? <a href="../quote.html">Contact us</a></p>
+      <div class="badge-note" style="margin-top:10px">Prices appear after management approval</div>
     </aside>
 
     <div class="canvas-wrap no-print">
@@ -85,8 +97,10 @@
         </div>
         <span class="spacer"></span>
         <button class="tool-btn" type="button" id="btnRotate">Rotate (R)</button>
+        <button class="tool-btn" type="button" id="btnDup">Duplicate (D)</button>
         <button class="tool-btn" type="button" id="btnDelete">Delete</button>
         <button class="tool-btn" type="button" id="btnClear">Clear all</button>
+        <button class="tool-btn" type="button" id="btnHelp">How to use the planner</button>
       </div>
       <canvas id="planCanvas" width="900" height="620" aria-label="Room size" role="img"></canvas>
       <p class="planner-help">Drag an item onto the plan. Click an item to select it, press R to rotate or Delete to remove.</p>
@@ -105,6 +119,7 @@
         <button class="btn btn--sm" type="button" id="btnDxf">Export DXF</button>
         <button class="btn btn--sm" type="button" id="btnPriceOffer">Save price offer PDF</button>
         <button class="btn btn--sm" type="button" id="btnTechOffer">Save technical offer PDF</button>
+        <button class="btn btn--sm" type="button" id="btnCsv">Export item list CSV</button>
       </div>
       <div style="margin-top:12px;display:grid;gap:6px">
         <input id="qClient" class="input" type="text" placeholder="Client name">
@@ -114,6 +129,19 @@
       <p class="planner-help">Prices appear after management approval</p>
     </aside>
   </div>
+
+  <dialog class="help-dlg" id="helpDlg" aria-labelledby="helpDlgTitle">
+    <h3 id="helpDlgTitle">How to use the planner</h3>
+    <ol class="help-steps">
+      <li>Enter the room size: width, depth and height in metres.</li>
+      <li>Search by name or model, or pick a category, then click a product to select it.</li>
+      <li>Click on the plan to drop the product where you want it, or drag it from the list.</li>
+      <li>Click any item to select it: R rotates, D duplicates, Delete removes. Drag it to move it.</li>
+      <li>Switch to 3D to see the heights, then download the drawings, the price offer or the technical offer.</li>
+    </ol>
+    <p class="help-note">No figures are shown in this version; they are added once management approves the price list.</p>
+    <div class="help-actions"><button class="btn btn--sm" type="button" data-close>Got it</button></div>
+  </dialog>
 
   <div id="printArea" aria-hidden="true">
     <div class="print-sheet">

@@ -38,7 +38,18 @@
       };
     });
     var snap = {
-      room: { w: Math.round(st.room.w * 1000), d: Math.round(st.room.d * 1000), h: 3000 },
+      room: {
+        w: Math.round(st.room.w * 1000),
+        d: Math.round(st.room.d * 1000),
+        h: Math.round((st.room.h || 2.8) * 1000),
+        openings: (st.room.openings || []).map(function (o) {
+          return {
+            kind: o.kind, wall: o.wall,
+            at: Math.round(o.at * 1000), w: Math.round(o.w * 1000),
+            h: Math.round((o.h || 2.1) * 1000), sill: Math.round((o.sill || 0) * 1000)
+          };
+        })
+      },
       items: items,
       quote: {
         no: quoteNo(), date: new Date().toISOString(),
@@ -84,6 +95,43 @@
       toast(AR() ? "تم حفظ عرض السعر (PDF، صفحتان)" : "Price offer saved (PDF, 2 pages)");
       return blob;
     },
+    csv: function () {
+      var s = ready(); if (!s) return null;
+      var note = AR() ? window.ISG_CATALOG.meta.note_ar : window.ISG_CATALOG.meta.note_en;
+      function cell(v) {
+        var t = String(v == null ? "" : v);
+        return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+      }
+      var rows = [];
+      rows.push([AR() ? "طلب عرض سعر مبدئي" : "Preliminary quotation request"]);
+      rows.push([AR() ? "رقم المستند" : "Document no", s.quote.no]);
+      rows.push([AR() ? "التاريخ" : "Date", s.quote.date.slice(0, 10)]);
+      rows.push([AR() ? "أبعاد الغرفة (م)" : "Room (m)",
+                 (s.room.w / 1000).toFixed(2) + " x " + (s.room.d / 1000).toFixed(2) + " x " + (s.room.h / 1000).toFixed(2)]);
+      rows.push([AR() ? "العميل" : "Client", s.quote.clientName || ""]);
+      rows.push([AR() ? "الجهة" : "Company", s.quote.clientCompany || ""]);
+      rows.push([AR() ? "المشروع" : "Project", s.quote.projectName || ""]);
+      rows.push([]);
+      rows.push([AR() ? "م" : "#", AR() ? "الصنف" : "Item", AR() ? "الكود" : "Model",
+                 "W (cm)", "D (cm)", "H (cm)", AR() ? "العدد" : "Qty",
+                 AR() ? "سعر الوحدة" : "Unit price", AR() ? "الإجمالي" : "Total"]);
+      s.groups.forEach(function (g, i) {
+        var p = g.p || {};
+        var cm = function (v, mm) { return (v !== undefined && v !== null && String(v).length) ? String(v) : String(Math.round(mm / 10)); };
+        rows.push([i + 1, AR() ? (p.ar || g.pid) : (p.en || g.pid), p.model || "",
+                   cm(p.wl, g.w), cm(p.dl, g.d), cm(p.hl, g.h), g.count,
+                   g.price == null ? note : g.price, g.price == null ? note : g.price * g.count]);
+      });
+      rows.push([]);
+      rows.push([AR() ? "الإجمالي التقديري" : "Indicative total",
+                 s.totals && s.totals.hidden ? note : (s.totals ? s.totals.total : "")]);
+      rows.push([note]);
+      var csv = "\ufeff" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n");
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      window.PDFKit.save(blob, (s.quote.no || "ISG") + "-items.csv");
+      toast(AR() ? "تم تصدير جدول العناصر (CSV)" : "Item list exported (CSV)");
+      return csv;
+    },
     techOffer: function () {
       var s = ready(); if (!s) return null;
       var blob = window.Offers.techOfferPDF(s);
@@ -94,7 +142,10 @@
   };
 
   function wire() {
-    var map = { btnDrawings: api.drawings, btnDxf: api.dxf, btnPriceOffer: api.priceOffer, btnTechOffer: api.techOffer };
+    var map = {
+      btnDrawings: api.drawings, btnDxf: api.dxf,
+      btnPriceOffer: api.priceOffer, btnTechOffer: api.techOffer, btnCsv: api.csv
+    };
     Object.keys(map).forEach(function (id) {
       var el = $(id);
       if (el) el.addEventListener("click", function (e) { e.preventDefault(); map[id](); });
