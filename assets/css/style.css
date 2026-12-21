@@ -1620,3 +1620,16 @@ html.anim .pcard.is-tilt{transition:transform .18s ease-out}
 .hero__mark--pending span{display:block;width:56px;height:56px;border-radius:50%;
   border:1px dashed rgba(255,255,255,.5);background:rgba(255,255,255,.06)}
 .hero--plate .hero__mark--pending span{border-color:rgba(63,64,148,.45);background:rgba(63,64,148,.05)}
+
+/* ---- lab fit-out schedule: families, codes, printed widths ---- */
+.sched{columns:2;column-gap:var(--s-4)}
+.sched__fam{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:var(--s-5);break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 var(--s-4)}
+.sched__fam-t{font-size:1rem;margin:0 0 var(--s-3);line-height:1.4}
+.sched__rows{list-style:none;margin:0;padding:0}
+.sched__row{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:9px 0;border-top:1px solid var(--rule)}
+.sched__row:first-child{border-top:0;padding-top:0}
+.sched__code{grid-column:1;grid-row:1;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8rem;letter-spacing:.01em;color:var(--brand-700)}
+.sched__note{grid-column:1;grid-row:2;font-size:.9rem;color:var(--ink-600);line-height:1.5}
+.sched__w{grid-column:2;grid-row:1 / span 2;align-self:center;font-variant-numeric:tabular-nums;font-weight:600;font-size:.95rem;color:var(--ink-700);white-space:nowrap}
+.sched__w i{font-style:normal;font-size:.78rem;font-weight:400;color:var(--ink-500)}
+@media (max-width:940px){.sched{columns:1}}
