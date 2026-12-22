@@ -12,12 +12,14 @@
       var open = nav.classList.toggle("is-open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       document.body.style.overflow = open ? "hidden" : "";
+      document.body.classList.toggle("menu-open", open);
     });
     nav.querySelectorAll("a").forEach(function (a) {
       a.addEventListener("click", function () {
         nav.classList.remove("is-open");
         toggle.setAttribute("aria-expanded", "false");
         document.body.style.overflow = "";
+        document.body.classList.remove("menu-open");
       });
     });
     document.addEventListener("keydown", function (e) {
@@ -25,6 +27,7 @@
         nav.classList.remove("is-open");
         toggle.setAttribute("aria-expanded", "false");
         document.body.style.overflow = "";
+        document.body.classList.remove("menu-open");
         toggle.focus();
       }
     });

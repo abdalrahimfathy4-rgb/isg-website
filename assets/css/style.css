@@ -460,7 +460,10 @@ textarea{min-height:130px;resize:vertical}
 /* ---------- responsive ---------- */
 @media (max-width:1080px){
   .planner{grid-template-columns:1fr}
-  .palette{max-height:none;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  .planner > .canvas-wrap{order:-1}
+  .planner .palette{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .planner .panel{padding:16px}
+  .palette{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
   .grid-4{grid-template-columns:repeat(2,1fr)}
   .team{grid-template-columns:repeat(3,1fr)}
   .logos{grid-template-columns:repeat(4,1fr)}
@@ -493,13 +496,18 @@ textarea{min-height:130px;resize:vertical}
     padding:96px 24px 32px;gap:2px;overflow:auto;transform:translateX(-100%);transition:transform .28s var(--ease);
     margin:0;display:none;
   }
-  html[dir="rtl"] .nav{transform:translateX(100%)}
+  html[dir="rtl"] .nav:not(.is-open){transform:translateX(100%)}
   .nav.is-open{display:flex;transform:none}
   .nav>li>a{padding:14px 12px;font-size:1rem;border-radius:12px}
   .sub{position:static;display:block;box-shadow:none;border:0;padding:0 12px;min-width:0}
   .has-sub>a::after{display:none}
   .nav .mobile-cta{display:flex;flex-direction:column;gap:10px;margin-top:18px}
   .nav .mobile-cta .btn{width:100%}
+  .header-inner{flex-wrap:nowrap}
+  .brand{flex:1 1 auto;min-width:0}
+  .brand-text{min-width:0}
+  .brand-text b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .header-actions{flex:none;margin-inline-start:auto}
   .grid-3,.grid-2,.steps,.gallery,.gallery--2,.quotes,.split,.contact-grid{grid-template-columns:1fr}
   .split{gap:28px}
   .split--reverse .split__media{order:0}
@@ -1633,3 +1641,63 @@ html.anim .pcard.is-tilt{transition:transform .18s ease-out}
 .sched__w{grid-column:2;grid-row:1 / span 2;align-self:center;font-variant-numeric:tabular-nums;font-weight:600;font-size:.95rem;color:var(--ink-700);white-space:nowrap}
 .sched__w i{font-style:normal;font-size:.78rem;font-weight:400;color:var(--ink-500)}
 @media (max-width:940px){.sched{columns:1}}
+
+/* phones: wordmark stays whole, menu button stays inside the header */
+@media (max-width:480px){
+  .header-actions{gap:6px}
+  .nav-toggle,.theme-toggle{width:38px;height:38px;flex:none}
+  .lang-switch{padding:0 9px;height:38px}
+  .brand img{width:32px;height:32px}
+  .brand-text{padding-inline-start:8px;margin-inline-start:8px}
+  .brand-text b{font-size:.78rem;letter-spacing:-.01em}
+  .header-inner{gap:8px}
+}
+
+/* menu button matches the other header controls instead of a white block */
+@media (max-width:940px){
+  .site-header .nav-toggle{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff}
+  .site-header.is-solid .nav-toggle{background:transparent;border-color:var(--line-strong);color:var(--ink-600)}
+}
+
+/* phones: a compact, self-contained palette */
+@media (max-width:620px){
+  .planner .palette{max-height:70vh;overscroll-behavior:contain}
+  .planner .pal-item{padding:8px 10px;gap:10px}
+  .planner .pal-en{display:none}
+  .planner .pal-item img{width:44px;height:44px}
+}
+
+/* menu icon: the two outer bars follow the middle one in every header state */
+.nav-toggle span::before,.nav-toggle span::after{background:inherit}
+
+/* phones: the glass header creates a containing block for the fixed menu,
+   so drop it while the menu is open or the panel is trapped inside the header */
+@media (max-width:940px){
+  body.menu-open .site-header{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .nav.is-open{height:100dvh}
+}
+
+/* phones: the open menu panel is a white sheet over the page — readable links,
+   and the menu button stays above it as a close (X) control */
+@media (max-width:940px){
+  .nav.is-open{background:#fff}
+  html:not([data-theme="dark"]) .site-header .nav.is-open>li>a{color:var(--ink-700)}
+  html:not([data-theme="dark"]) .site-header .nav.is-open>li>a:hover{background:var(--brand-50);color:var(--brand-700)}
+  html:not([data-theme="dark"]) .site-header .nav.is-open>li>a[aria-current="page"]{background:var(--brand-50);color:var(--brand-700)}
+  [data-theme="dark"] .nav.is-open{background:#0e1322}
+  [data-theme="dark"] .site-header .nav.is-open>li>a{color:var(--text)}
+  body.menu-open .site-header .nav-toggle{position:relative;z-index:120;background:#fff;border-color:rgba(20,26,45,.18)}
+  [data-theme="dark"] body.menu-open .site-header .nav-toggle{background:#0e1322;border-color:rgba(255,255,255,.35)}
+  body.menu-open .site-header .nav-toggle span,
+  body.menu-open .site-header .nav-toggle span::before,
+  body.menu-open .site-header .nav-toggle span::after{background:var(--ink-700)}
+  [data-theme="dark"] body.menu-open .site-header .nav-toggle span,
+  [data-theme="dark"] body.menu-open .site-header .nav-toggle span::before,
+  [data-theme="dark"] body.menu-open .site-header .nav-toggle span::after{background:#fff}
+  body.menu-open .site-header .nav-toggle[aria-expanded="true"] span,
+  [data-theme="dark"] body.menu-open .site-header .nav-toggle[aria-expanded="true"] span{background:transparent}
+  .nav-toggle[aria-expanded="true"] span::before{top:0;transform:rotate(45deg)}
+  .nav-toggle[aria-expanded="true"] span::after{top:0;transform:rotate(-45deg)}
+  .site-header .nav.is-open>li>a{font-size:1rem;padding:14px 12px}
+  .nav.is-open .sub{box-shadow:none;border:0;border-radius:0;padding:0 12px;background:transparent}
+}

@@ -20,7 +20,10 @@
     targets.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  var targets = Array.prototype.slice.call(document.querySelectorAll(SELECTOR));
+  /* The planner is a working tool, not marketing content: never fade its
+     panels in, and never gate them behind a scroll threshold. */
+  var targets = Array.prototype.slice.call(document.querySelectorAll(SELECTOR))
+    .filter(function (el) { return !el.closest(".planner"); });
 
   if (reduce || !("IntersectionObserver" in window)) {
     reveal(targets);
@@ -34,7 +37,7 @@
           io.unobserve(entry.target);
         }
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
     targets.forEach(function (el) { io.observe(el); });
   }
 
