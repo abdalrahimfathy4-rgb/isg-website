@@ -138,13 +138,42 @@
       window.PDFKit.save(blob, (s.quote.no || "ISG") + "-technical-offer.pdf");
       toast(AR() ? "تم حفظ العرض الفني (PDF، 3 صفحات)" : "Technical offer saved (PDF, 3 pages)");
       return blob;
+    },
+    /* Carries the plan to quote.html so the request the client sends already
+       says what the room holds; nothing leaves the browser until they send it. */
+    toQuote: function () {
+      var s = ready(); if (!s) return null;
+      function cm(v, mm) { return (v !== undefined && v !== null && String(v).length) ? String(v) : String(Math.round(mm / 10)); }
+      var plan = {
+        v: 1,
+        no: s.quote.no,
+        date: s.quote.date,
+        room: { w: s.room.w / 1000, d: s.room.d / 1000, h: s.room.h / 1000 },
+        openings: (s.room.openings || []).length,
+        client: s.quote.clientName, company: s.quote.clientCompany, project: s.quote.projectName,
+        note: (window.ISG_CATALOG.meta || {}).note_ar || "",
+        lines: (s.groups || []).map(function (g) {
+          var p = g.p || {};
+          return {
+            name: AR() ? (p.ar || g.pid) : (p.en || g.pid),
+            model: p.model || "",
+            size: cm(p.wl, g.w) + " × " + cm(p.dl, g.d) + " × " + cm(p.hl, g.h),
+            qty: g.count
+          };
+        })
+      };
+      try { localStorage.setItem("isg-plan-v1", JSON.stringify(plan)); } catch (err) {}
+      toast(AR() ? "جارٍ فتح طلب عرض السعر مع مخططك" : "Opening the quote request with your plan");
+      window.setTimeout(function () { window.location.href = "quote.html"; }, 220);
+      return plan;
     }
   };
 
   function wire() {
     var map = {
       btnDrawings: api.drawings, btnDxf: api.dxf,
-      btnPriceOffer: api.priceOffer, btnTechOffer: api.techOffer, btnCsv: api.csv
+      btnPriceOffer: api.priceOffer, btnTechOffer: api.techOffer, btnCsv: api.csv,
+      btnToQuote: api.toQuote
     };
     Object.keys(map).forEach(function (id) {
       var el = $(id);

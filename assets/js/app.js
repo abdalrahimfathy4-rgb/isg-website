@@ -48,8 +48,62 @@
     return el ? (el.value || "").trim() : "";
   }
 
+  /* ------------------------- a plan handed over from the planner page */
+  var PLAN_KEY = "isg-plan-v1";
+  var plan = null;
+  try { plan = JSON.parse(localStorage.getItem(PLAN_KEY) || "null"); } catch (e) { plan = null; }
+  if (plan && (!plan.lines || !plan.lines.length)) plan = null;
+
+  function planLines(p) {
+    var out = [];
+    out.push(AR ? "المخطط المرفق — " + (p.no || "") : "Attached plan — " + (p.no || ""));
+    out.push((AR ? "أبعاد الغرفة: " : "Room: ") + p.room.w + " × " + p.room.d + (AR ? " م" : " m")
+      + (p.openings ? (AR ? " — عدد الفتحات: " + p.openings : " — openings: " + p.openings) : ""));
+    if (p.client || p.company || p.project) {
+      out.push((AR ? "العميل: " : "Client: ") + [p.client, p.company, p.project].filter(Boolean).join(" — "));
+    }
+    p.lines.forEach(function (l, i) {
+      out.push((i + 1) + ". " + l.name + (l.model ? " (" + l.model + ")" : "")
+        + " — " + l.size + (AR ? " سم" : " cm") + (AR ? " — العدد " : " — qty ") + l.qty);
+    });
+    out.push(AR ? "الأسعار تُعرض بعد اعتماد الإدارة." : "Prices are shown after management approval.");
+    return out;
+  }
+
+  function planBox(p) {
+    var box = document.createElement("div");
+    box.className = "plan-box";
+    box.id = "planBox";
+    var head = AR ? "المخطط المرفق" : "Attached plan";
+    var rows = p.lines.map(function (l) {
+      return "<li>" + l.name + (l.model ? " — " + l.model : "") +
+        " — " + l.size + (AR ? " سم" : " cm") + (AR ? " — العدد " : " — qty ") + l.qty + "</li>";
+    }).join("");
+    box.innerHTML = '<h3>' + head + '</h3>' +
+      '<p class="plan-box__meta">' + (AR ? "الغرفة: " : "Room: ") + p.room.w + " × " + p.room.d +
+        (AR ? " م" : " m") + (p.openings ? (AR ? " — " + p.openings + " فتحة" : " — " + p.openings + " openings") : "") +
+      '</p><ol class="plan-box__list">' + rows + '</ol>' +
+      '<p class="plan-box__note">' + (AR ? "هذا المخطط هيتضمن في الرسالة اللي هتبعتها." : "This plan goes into the message you send.") + '</p>' +
+      '<p class="plan-box__actions"><a href="planner.html">' + (AR ? "عدّل المخطط" : "Edit the plan") + '</a>' +
+      ' <button type="button" class="linkish" id="planDrop">' + (AR ? "احذف المخطط من الرسالة" : "Remove the plan") + '</button></p>';
+    return box;
+  }
+
   var quoteForm = document.getElementById("quoteForm");
   if (quoteForm) {
+    if (plan) {
+      var box = planBox(plan);
+      var host = quoteForm.closest ? quoteForm.closest(".contact-grid") : null;
+      (host || quoteForm).parentNode.insertBefore(box, host || quoteForm);
+      var area = document.getElementById("q-area");
+      if (area && !area.value) area.value = Math.round(plan.room.w * plan.room.d);
+      var drop = document.getElementById("planDrop");
+      if (drop) drop.addEventListener("click", function () {
+        try { localStorage.removeItem(PLAN_KEY); } catch (e) {}
+        plan = null;
+        box.parentNode.removeChild(box);
+      });
+    }
     quoteForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var name = val("q-name");
@@ -70,6 +124,10 @@
         "",
         (AR ? "تفاصيل: " : "Details: ") + val("q-notes")
       ];
+      if (plan) {
+        lines.push("");
+        lines = lines.concat(planLines(plan));
+      }
       var href = mailto((AR ? "طلب عرض سعر — " : "Quote request — ") + name, lines);
       window.location.href = href;
       var st = document.getElementById("quoteStatus");
