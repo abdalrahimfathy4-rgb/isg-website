@@ -120,13 +120,21 @@
     var s = dims(it);
     for (var i = 0; i < room.openings.length; i++) {
       var op = room.openings[i];
-      if (op.kind === "window" && (it.p.h || 0) <= (op.sill || 1.0)) continue;
+      if (op.kind === "window" && hangBase(it.p) + (it.p.h || 0) <= (op.sill || 1.0)) continue;
       var z = openingZone(op);
       if (x < z.x + z.w - 0.001 && x + s.w > z.x + 0.001 &&
           y < z.y + z.d - 0.001 && y + s.d > z.y + 0.001) return op;
     }
     return null;
   }
+
+  /* A wall-hung piece has its underside above the floor, so it may share the
+     footprint of whatever stands below it (a wall cabinet over a bench, as in
+     a real lab). Anything resting on the floor still needs its own space, and
+     two wall-hung pieces still cannot sit in the same place. */
+  var WALL_H = 1.42;
+  function hangBase(p) { return familyOf(p) === "wall" ? WALL_H : 0; }
+  function isHanging(p) { return hangBase(p) > 1.2; }
 
   function fits(it, x, y) {
     var s = dims(it);
@@ -135,6 +143,7 @@
     for (var i = 0; i < items.length; i++) {
       var o = items[i];
       if (o.uid === it.uid) continue;
+      if (isHanging(it.p) !== isHanging(o.p)) continue;
       var os = dims(o);
       if (x < o.x + os.w - 0.001 && x + s.w > o.x + 0.001 &&
           y < o.y + os.d - 0.001 && y + s.d > o.y + 0.001) return false;
@@ -478,7 +487,7 @@
         doorFronts(x0, x1, zBase + 0.02, h - drawerBand, yFace);
       }
     } else if (fam === "wall") {
-      var zb = 1.42, zt = Math.min(zb + h, (room.h || 2.8) - 0.1);
+      var zb = WALL_H, zt = Math.min(zb + h, (room.h || 2.8) - 0.1);
       box3(x0, y0, zb, x1, y1, zt, C3.shell, edge);
       doorFronts(x0, x1, zb, zt, yFace);
     } else if (fam === "tall") {
