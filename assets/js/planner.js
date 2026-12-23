@@ -325,85 +325,254 @@
     ctx.restore();
   }
 
-  function drawIso(cw, ch) {
-    var RH = room.h || 2.8;
-    var cos = Math.cos(Math.PI / 6), sin = Math.sin(Math.PI / 6);
-    // fit the whole room: projected width plus the projected floor depth and the wall height
-    var spanW = (room.w + room.d) * cos;
-    var spanH = (room.w + room.d) * sin + RH;
-    var s = Math.min((cw - 56) / spanW, (ch - 56) / spanH);
-    var cx = cw / 2, cy = ch / 2 + RH * s / 2;
+  /* ------------------------------------------------ 3D view (isometric) */
+  var iso = { yaw: 0, zoom: 1, tYaw: 0, tZoom: 1, drag: null, anim: false, pts: {} };
+  var IP = { cs: 1, sn: 0, cos: Math.cos(Math.PI / 6), sin: Math.sin(Math.PI / 6), s: 1, cx: 0, cy: 0, front: 1, side: 1 };
+  var C3 = {
+    shell: "#f2f4fa", shellDark: "#dfe3ef", plinth: "#b9bdcb", work: "#3f4256",
+    steel: "#c6cbd7", glass: "rgba(150,190,225,0.55)", glassEdge: "#5f83a8",
+    duct: "#ccd1dd", handle: "#8d93a8", panel: "#e9ebf4"
+  };
 
-    function proj(x, y, z) {
-      return {
-        x: cx + (x - room.w / 2) * cos * s - (y - room.d / 2) * cos * s,
-        y: cy + (x - room.w / 2) * sin * s + (y - room.d / 2) * sin * s - z * s
-      };
+  function isoP(x, y, z) {
+    var rx = x - room.w / 2, ry = y - room.d / 2;
+    var vx = rx * IP.cs - ry * IP.sn, vy = rx * IP.sn + ry * IP.cs;
+    return {
+      x: IP.cx + (vx - vy) * IP.cos * IP.s,
+      y: IP.cy + (vx + vy) * IP.sin * IP.s - z * IP.s
+    };
+  }
+  function isoDepth(x, y) {
+    var rx = x - room.w / 2, ry = y - room.d / 2;
+    return (rx * IP.cs - ry * IP.sn) + (rx * IP.sn + ry * IP.cs);
+  }
+  function poly(pts, fill, stroke, lw) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+  }
+  // a solid box: top face always, the two visible side faces by yaw
+  function box3(x0, y0, z0, x1, y1, z1, col, stroke) {
+    var p = isoP;
+    poly([p(x0, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1)], col, stroke, 1);
+    if (IP.side > 0) poly([p(x1, y0, z0), p(x1, y1, z0), p(x1, y1, z1), p(x1, y0, z1)], shadeColor(col, -10), stroke, 1);
+    else poly([p(x0, y0, z0), p(x0, y1, z0), p(x0, y1, z1), p(x0, y0, z1)], shadeColor(col, -10), stroke, 1);
+    if (IP.front > 0) poly([p(x0, y1, z0), p(x1, y1, z0), p(x1, y1, z1), p(x0, y1, z1)], shadeColor(col, -20), stroke, 1);
+    else poly([p(x0, y0, z0), p(x1, y0, z0), p(x1, y0, z1), p(x0, y0, z1)], shadeColor(col, -20), stroke, 1);
+  }
+  function topRect(z, x0, y0, x1, y1, fill, stroke, lw) {
+    var p = isoP;
+    poly([p(x0, y0, z), p(x1, y0, z), p(x1, y1, z), p(x0, y1, z)], fill, stroke, lw);
+  }
+  // a rectangle on the front face of the item (the face turned to the room)
+  function frontRect(x0, z0, x1, z1, yFace, fill, stroke, lw) {
+    var p = isoP;
+    if (IP.front > 0) poly([p(x0, yFace, z0), p(x1, yFace, z0), p(x1, yFace, z1), p(x0, yFace, z1)], fill, stroke, lw);
+    else poly([p(x1, yFace, z0), p(x0, yFace, z0), p(x0, yFace, z1), p(x1, yFace, z1)], fill, stroke, lw);
+  }
+  function handleBar(xc, z0, z1, yFace) {
+    frontRect(xc - 0.012, z0, xc + 0.012, z1, yFace, C3.handle, null, 0);
+  }
+  function drawerFronts(x0, x1, zTop, zBottom, n, yFace) {
+    var hh = (zTop - zBottom) / n;
+    for (var i = 0; i < n; i++) {
+      var a = zBottom + i * hh + 0.008, b = zBottom + (i + 1) * hh - 0.008;
+      frontRect(x0 + 0.012, a, x1 - 0.012, b, yFace, C3.panel, "rgba(120,128,150,.45)", 1);
+      frontRect((x0 + x1) / 2 - 0.06, (a + b) / 2 - 0.008, (x0 + x1) / 2 + 0.06, (a + b) / 2 + 0.008, yFace, C3.handle, null, 0);
+    }
+  }
+  function doorFronts(x0, x1, z0, z1, yFace, gap) {
+    var mid = (x0 + x1) / 2, g = gap || 0.012;
+    frontRect(x0 + 0.012, z0 + 0.012, mid - g, z1 - 0.012, yFace, C3.panel, "rgba(120,128,150,.45)", 1);
+    frontRect(mid + g, z0 + 0.012, x1 - 0.012, z1 - 0.012, yFace, C3.panel, "rgba(120,128,150,.45)", 1);
+    handleBar(mid - 0.05, z0 + 0.10, z1 - 0.10, yFace);
+    handleBar(mid + 0.05, z0 + 0.10, z1 - 0.10, yFace);
+  }
+  function castors(x0, y0, x1, y1, z) {
+    var p = isoP, r = 0.045;
+    [[x0 + r, y0 + r], [x1 - r, y0 + r], [x1 - r, y1 - r], [x0 + r, y1 - r]].forEach(function (c) {
+      var q = p(c[0], c[1], z);
+      ctx.beginPath();
+      ctx.ellipse(q.x, q.y, r * IP.s * 0.9, r * IP.s * 0.55, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#5c6173";
+      ctx.fill();
+    });
+  }
+
+  function familyOf(p) {
+    var m = String(p.model || "");
+    if (p.cat === "hoods") return /ARS|CLASSIC|Type 90|CABINET/i.test(m) ? "safety" : "hood";
+    if (p.cat === "benches") return "bench";
+    if (p.cat === "storage") {
+      if (/^WCAB|^90V$|^90B$|^120V$|^120B$/.test(m)) return "wall";
+      if (/^MCAB|^CAS1|^CAB4-1PR|بعجل|متحركة/.test(m)) return "mobile";
+      if ((p.h || 0) > 1.5) return "tall";
+      return "floor";
+    }
+    if (p.cat === "services") {
+      if ((p.h || 0) > 1.5) return "tall";
+      if ((p.d || 1) < 0.2) return "spine";
+      return "sink";
+    }
+    return "accessory";
+  }
+
+  function drawItem3(it) {
+    var d = dims(it);
+    var x0 = it.x, y0 = it.y, x1 = it.x + d.w, y1 = it.y + d.d, h = it.p.h || 0.9;
+    var w = x1 - x0, dp = y1 - y0;
+    var fam = familyOf(it.p);
+    var yFace = IP.front > 0 ? y1 : y0;
+    var edge = "rgba(70,78,110,.35)";
+
+    // soft shadow on the floor so the item sits in the room
+    var cp = isoP((x0 + x1) / 2, (y0 + y1) / 2, 0);
+    ctx.beginPath();
+    ctx.ellipse(cp.x, cp.y, ((w + dp) / 2) * IP.cos * IP.s * 0.78, ((w + dp) / 2) * IP.sin * IP.s * 1.25, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(52,58,86,.10)";
+    ctx.fill();
+
+    if (fam === "hood") {
+      box3(x0, y0, 0, x1, y1, h, C3.shell, edge);
+      // worktop inside the hood
+      topRect(0.88, x0 + 0.03, y0 + 0.03, x1 - 0.03, y1 - 0.03, C3.work, null, 0);
+      // glass sash and frame
+      frontRect(x0 + 0.05, 1.06, x1 - 0.05, h - 0.16, yFace, C3.glass, C3.glassEdge, 1.2);
+      frontRect(x0 + 0.02, h - 0.16, x1 - 0.02, h - 0.04, yFace, shadeColor(C3.shell, -18), edge, 1);
+      // duct
+      box3(x0 + w / 2 - 0.15, y0 + dp / 2 - 0.15, h, x0 + w / 2 + 0.15, y0 + dp / 2 + 0.15, h + 0.45, C3.duct, edge);
+      // front frame around the sash
+      frontRect(x0, 0.98, x1, 1.06, yFace, shadeColor(C3.shell, -14), edge, 1);
+    } else if (fam === "safety") {
+      box3(x0, y0, 0, x1, y1, h, C3.shell, edge);
+      frontRect(x0 + 0.05, 0.92, x1 - 0.05, h - 0.26, yFace, C3.glass, C3.glassEdge, 1.2);
+      frontRect(x0 + 0.02, h - 0.24, x1 - 0.02, h - 0.06, yFace, shadeColor(C3.shell, -22), edge, 1);
+      frontRect(x0 + 0.06, h - 0.21, x0 + 0.30, h - 0.09, yFace, "#7f8db3", null, 0);
+      box3((x0 + x1) / 2 - 0.14, (y0 + y1) / 2 - 0.14, h, (x0 + x1) / 2 + 0.14, (y0 + y1) / 2 + 0.14, h + 0.30, C3.duct, edge);
+    } else if (fam === "bench") {
+      // legs
+      var lw = 0.05;
+      [[x0 + 0.04, y0 + 0.04], [x1 - 0.04 - lw, y0 + 0.04], [x0 + 0.04, y1 - 0.04 - lw], [x1 - 0.04 - lw, y1 - 0.04 - lw]].forEach(function (c) {
+        box3(c[0], c[1], 0, c[0] + lw, c[1] + lw, h - 0.04, C3.steel, edge);
+      });
+      // shelf
+      box3(x0 + 0.04, y0 + 0.04, 0.34, x1 - 0.04, y1 - 0.04, 0.37, shadeColor(C3.shell, -6), edge);
+      // under-bench cabinet at one end
+      var cw = Math.min(0.45, w * 0.4);
+      box3(x0 + 0.03, y0 + 0.03, 0.05, x0 + 0.03 + cw, y1 - 0.03, h - 0.06, C3.shell, edge);
+      drawerFronts(x0 + 0.03, x0 + 0.03 + cw, h - 0.12, 0.10, 3, yFace);
+      // worktop
+      box3(x0, y0, h - 0.04, x1, y1, h, C3.work, edge);
+    } else if (fam === "floor" || fam === "mobile") {
+      var zBase = fam === "mobile" ? 0.10 : 0.06;
+      if (fam === "mobile") castors(x0, y0, x1, y1, 0.05);
+      else box3(x0 + 0.03, y0 + 0.03, 0, x1 - 0.03, y1 - 0.03, 0.06, C3.plinth, edge);
+      box3(x0, y0, zBase, x1, y1, h, C3.shell, edge);
+      var drawerBand = h > 0.7 ? 0.20 : 0.16;
+      if (fam === "mobile") drawerFronts(x0, x1, h - 0.02, zBase + 0.02, 4, yFace);
+      else {
+        drawerFronts(x0, x1, h - 0.02, h - drawerBand, 2, yFace);
+        doorFronts(x0, x1, zBase + 0.02, h - drawerBand, yFace);
+      }
+    } else if (fam === "wall") {
+      var zb = 1.42, zt = Math.min(zb + h, (room.h || 2.8) - 0.1);
+      box3(x0, y0, zb, x1, y1, zt, C3.shell, edge);
+      doorFronts(x0, x1, zb, zt, yFace);
+    } else if (fam === "tall") {
+      box3(x0 + 0.03, y0 + 0.03, 0, x1 - 0.03, y1 - 0.03, 0.06, C3.plinth, edge);
+      box3(x0, y0, 0.06, x1, y1, h, C3.shell, edge);
+      frontRect(x0 + 0.012, 0.10, x1 - 0.012, h * 0.55, yFace, C3.panel, "rgba(120,128,150,.45)", 1);
+      frontRect(x0 + 0.012, h * 0.55 + 0.01, x1 - 0.012, h - 0.04, yFace, C3.glass, C3.glassEdge, 1.2);
+      handleBar((x0 + x1) / 2 - 0.06, h * 0.55 + 0.06, h * 0.55 + 0.30, yFace);
+    } else if (fam === "sink") {
+      box3(x0 + 0.03, y0 + 0.03, 0, x1 - 0.03, y1 - 0.03, 0.06, C3.plinth, edge);
+      box3(x0, y0, 0.06, x1, y1, h - 0.04, C3.shell, edge);
+      doorFronts(x0, x1, 0.10, h - 0.06, yFace);
+      box3(x0, y0, h - 0.04, x1, y1, h, C3.work, edge);
+      topRect(h + 0.001, x0 + 0.10, y0 + 0.10, x1 - 0.10, y1 - 0.10, "#9aa1b4", "#7b8296", 1);
+      // tap
+      var tx = (x0 + x1) / 2, ty = y0 + 0.10;
+      box3(tx - 0.015, ty - 0.015, h, tx + 0.015, ty + 0.015, h + 0.28, C3.steel, edge);
+      box3(tx - 0.015, ty - 0.015, h + 0.26, tx + 0.015, ty + 0.13, h + 0.29, C3.steel, edge);
+    } else if (fam === "spine") {
+      box3(x0, y0, h - 0.16, x1, y1, h, C3.shell, edge);
+      for (var sx = x0 + 0.12; sx < x1 - 0.08; sx += 0.22) {
+        frontRect(sx - 0.03, h - 0.13, sx + 0.03, h - 0.05, yFace, "#8f97ad", null, 0);
+      }
+    } else {
+      box3(x0, y0, 0, x1, y1, h, C3.shell, edge);
+      frontRect(x0 + 0.03, h * 0.45, x1 - 0.03, h * 0.55, yFace, shadeColor(C3.shell, -18), edge, 1);
     }
 
-    // floor
-    var f = [proj(0, 0, 0), proj(room.w, 0, 0), proj(room.w, room.d, 0), proj(0, room.d, 0)];
-    ctx.beginPath();
-    ctx.moveTo(f[0].x, f[0].y);
-    for (var i = 1; i < 4; i++) ctx.lineTo(f[i].x, f[i].y);
-    ctx.closePath();
-    ctx.fillStyle = "#f4f5fb";
-    ctx.fill();
-    ctx.strokeStyle = "#c7cbe2";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    if (it === selected) {
+      var p = isoP;
+      poly([p(x0, y0, h), p(x1, y0, h), p(x1, y1, h), p(x0, y1, h)], null, "#6b2f96", 2.5);
+    }
+  }
 
-    // floor grid 1m
+  function drawIso(cw, ch) {
+    var RH = room.h || 2.8;
+    IP.cos = Math.cos(Math.PI / 6);
+    IP.sin = Math.sin(Math.PI / 6);
+    IP.cs = Math.cos(iso.yaw);
+    IP.sn = Math.sin(iso.yaw);
+    IP.side = IP.cs + IP.sn;
+    IP.front = IP.cs - IP.sn;
+    var spanW = (room.w + room.d) * IP.cos;
+    var spanH = (room.w + room.d) * IP.sin + RH;
+    var s = Math.min((cw - 56) / spanW, (ch - 56) / spanH) * iso.zoom;
+    IP.s = s;
+    IP.cx = cw / 2;
+    IP.cy = ch / 2 + RH * s / 2;
+    var p = isoP;
+
+    // floor
+    poly([p(0, 0, 0), p(room.w, 0, 0), p(room.w, room.d, 0), p(0, room.d, 0)], "#f4f5fb", "#c7cbe2", 1.5);
     ctx.strokeStyle = "#e6e8f5";
     ctx.lineWidth = 1;
     for (var gx = 1; gx < room.w; gx++) {
-      var a = proj(gx, 0, 0), b = proj(gx, room.d, 0);
+      var a = p(gx, 0, 0), b = p(gx, room.d, 0);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
     for (var gy = 1; gy < room.d; gy++) {
-      var c = proj(0, gy, 0), d = proj(room.w, gy, 0);
-      ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+      var c = p(0, gy, 0), d2 = p(room.w, gy, 0);
+      ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d2.x, d2.y); ctx.stroke();
     }
 
-    // far walls, drawn behind the furniture
-    function wall(pts, fill) {
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (var j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
-      ctx.strokeStyle = "#c7cbe2";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-    wall([proj(0, 0, 0), proj(room.w, 0, 0), proj(room.w, 0, RH), proj(0, 0, RH)], "rgba(238,240,250,.92)");
-    wall([proj(0, 0, 0), proj(0, room.d, 0), proj(0, room.d, RH), proj(0, 0, RH)], "rgba(231,234,245,.92)");
-    // openings on the two far walls (the ones we can see)
+    // the two far walls, chosen by the current yaw
+    var walls = [
+      { id: "n", far: IP.cs > IP.sn, pts: [p(0, 0, 0), p(room.w, 0, 0), p(room.w, 0, RH), p(0, 0, RH)], fill: "rgba(238,240,250,.94)" },
+      { id: "s", far: IP.sn > IP.cs, pts: [p(0, room.d, 0), p(room.w, room.d, 0), p(room.w, room.d, RH), p(0, room.d, RH)], fill: "rgba(238,240,250,.94)" },
+      { id: "w", far: (IP.cs + IP.sn) > 0, pts: [p(0, 0, 0), p(0, room.d, 0), p(0, room.d, RH), p(0, 0, RH)], fill: "rgba(231,234,245,.94)" },
+      { id: "e", far: (IP.cs + IP.sn) < 0, pts: [p(room.w, 0, 0), p(room.w, room.d, 0), p(room.w, room.d, RH), p(room.w, 0, RH)], fill: "rgba(231,234,245,.94)" }
+    ];
+    walls.forEach(function (wl) { if (wl.far) poly(wl.pts, wl.fill, "#c7cbe2", 1.2); });
+
+    // openings on the far walls
     room.openings.forEach(function (op) {
-      if (op.wall !== "n" && op.wall !== "w") return;
+      var wl = null;
+      walls.forEach(function (x) { if (x.id === op.wall && x.far) wl = x; });
+      if (!wl) return;
       var z0 = op.kind === "door" ? 0 : (op.sill || 1.0);
       var z1 = z0 + (op.h || (op.kind === "door" ? 2.1 : 1.2));
-      var p1, p2, p3, p4;
-      if (op.wall === "n") {
-        p1 = proj(op.at, 0, z0); p2 = proj(op.at + op.w, 0, z0);
-        p3 = proj(op.at + op.w, 0, z1); p4 = proj(op.at, 0, z1);
-      } else {
-        p1 = proj(0, op.at, z0); p2 = proj(0, op.at + op.w, z0);
-        p3 = proj(0, op.at + op.w, z1); p4 = proj(0, op.at, z1);
-      }
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
-      ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
-      ctx.fillStyle = op.kind === "door" ? "#dfe6f5" : "#cfe3f5";
-      ctx.fill();
-      ctx.strokeStyle = op.kind === "door" ? "#8d94b8" : "#4a7fb5";
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      var q1, q2, q3, q4;
+      if (op.wall === "n") { q1 = p(op.at, 0, z0); q2 = p(op.at + op.w, 0, z0); q3 = p(op.at + op.w, 0, z1); q4 = p(op.at, 0, z1); }
+      else if (op.wall === "s") { q1 = p(op.at, room.d, z0); q2 = p(op.at + op.w, room.d, z0); q3 = p(op.at + op.w, room.d, z1); q4 = p(op.at, room.d, z1); }
+      else if (op.wall === "w") { q1 = p(0, op.at, z0); q2 = p(0, op.at + op.w, z0); q3 = p(0, op.at + op.w, z1); q4 = p(0, op.at, z1); }
+      else { q1 = p(room.w, op.at, z0); q2 = p(room.w, op.at + op.w, z0); q3 = p(room.w, op.at + op.w, z1); q4 = p(room.w, op.at, z1); }
+      poly([q1, q2, q3, q4],
+        op.kind === "door" ? "#dfe6f5" : "rgba(150,190,225,.55)",
+        op.kind === "door" ? "#8d94b8" : "#4a7fb5", 1);
     });
 
-    // room height marker on the far corner
-    var hTop = proj(0, 0, RH), hBot = proj(0, 0, 0);
+    // height marker on the far corner
+    var corners = [[0, 0], [room.w, 0], [room.w, room.d], [0, room.d]];
+    var best = corners[0], bestD = 1e9;
+    corners.forEach(function (c) { var dd = isoDepth(c[0], c[1]); if (dd < bestD) { bestD = dd; best = c; } });
+    var hTop = p(best[0], best[1], RH), hBot = p(best[0], best[1], 0);
     ctx.save();
     ctx.direction = "ltr";
     ctx.strokeStyle = "#9aa2c4";
@@ -420,50 +589,55 @@
     ctx.fillText(RH + " m", hTop.x - 9, (hTop.y + hBot.y) / 2);
     ctx.restore();
 
-    // sort far to near
-    var sorted = items.slice().sort(function (p, q) {
-      return (p.x + p.y) - (q.x + q.y);
-    });
-
-    sorted.forEach(function (it) {
-      var s2 = dims(it);
-      var x0 = it.x, y0 = it.y, x1 = it.x + s2.w, y1 = it.y + s2.d, h = it.p.h || 0.9;
-      var base = [proj(x0, y0, 0), proj(x1, y0, 0), proj(x1, y1, 0), proj(x0, y1, 0)];
-      var top = [proj(x0, y0, h), proj(x1, y0, h), proj(x1, y1, h), proj(x0, y1, h)];
-      var shade = it.p.color || "#cfd3ee";
-
-      // two visible side faces
-      function face(pts, color) {
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (var j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
-        ctx.closePath();
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.strokeStyle = "rgba(58,59,143,.45)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-      // right face (x1 side) and front face (y1 side)
-      face([base[1], base[2], top[2], top[1]], shadeColor(shade, -18));
-      face([base[3], base[2], top[2], top[3]], shadeColor(shade, -32));
-      // top
-      face(top, it === selected ? "#efe3f7" : shade);
-      if (it === selected) {
-        ctx.strokeStyle = "#6b2f96";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(top[0].x, top[0].y);
-        for (var k = 1; k < 4; k++) ctx.lineTo(top[k].x, top[k].y);
-        ctx.closePath();
-        ctx.stroke();
-      }
-    });
+    // items, far to near
+    items.slice().sort(function (u, v) {
+      return isoDepth(u.x + dims(u).w / 2, u.y + dims(u).d / 2) - isoDepth(v.x + dims(v).w / 2, v.y + dims(v).d / 2);
+    }).forEach(drawItem3);
   }
 
+  function isoStep() {
+    var dy = iso.tYaw - iso.yaw, dz = iso.tZoom - iso.zoom;
+    if (Math.abs(dy) < 0.0015 && Math.abs(dz) < 0.0015) {
+      iso.yaw = iso.tYaw; iso.zoom = iso.tZoom; iso.anim = false; draw(); return;
+    }
+    iso.yaw += dy * 0.25;
+    iso.zoom += dz * 0.25;
+    draw();
+    requestAnimationFrame(isoStep);
+  }
+  function isoKick() {
+    if (iso.anim) return;
+    iso.anim = true;
+    requestAnimationFrame(isoStep);
+  }
+  function isoPointers(e) {
+    iso.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(iso.pts);
+    return ids.map(function (k) { return iso.pts[k]; });
+  }
+  function isoPinchDist(ps) {
+    var dx = ps[0].x - ps[1].x, dy = ps[0].y - ps[1].y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  canvas.addEventListener("wheel", function (e) {
+    if (view !== "iso") return;
+    e.preventDefault();
+    iso.tZoom = Math.max(0.6, Math.min(2.6, iso.tZoom * (1 - e.deltaY * 0.0012)));
+    isoKick();
+  }, { passive: false });
+
   function shadeColor(hex, pct) {
-    var n = parseInt(hex.replace("#", ""), 16);
-    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    var r, g, b, n, m;
+    var c = String(hex || "");
+    if (c.charAt(0) === "#") {
+      n = parseInt(c.slice(1), 16);
+      if (c.length === 4) { r = ((n >> 8) & 15) * 17; g = ((n >> 4) & 15) * 17; b = (n & 15) * 17; }
+      else { r = (n >> 16) & 255; g = (n >> 8) & 255; b = n & 255; }
+    } else {
+      m = c.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+      if (!m) return c;
+      r = +m[1]; g = +m[2]; b = +m[3];
+    }
     r = Math.max(0, Math.min(255, Math.round(r + (r * pct / 100))));
     g = Math.max(0, Math.min(255, Math.round(g + (g * pct / 100))));
     b = Math.max(0, Math.min(255, Math.round(b + (b * pct / 100))));
@@ -887,6 +1061,12 @@
 
   canvas.addEventListener("pointerdown", function (e) {
     var pt = pointerPos(e);
+    if (view === "iso") {
+      isoPointers(e);
+      iso.drag = { x: e.clientX, y: e.clientY, pinch: 0 };
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
     if (armed) {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var m = { s: Math.min((canvas.width / dpr - 68) / room.w, (canvas.height / dpr - 68) / room.d) };
@@ -915,6 +1095,24 @@
   });
 
   canvas.addEventListener("pointermove", function (e) {
+    if (view === "iso") {
+      if (!iso.drag) return;
+      var ps = isoPointers(e);
+      if (ps.length >= 2) {
+        var dist = isoPinchDist(ps);
+        if (iso.drag.pinch) {
+          iso.tZoom = Math.max(0.6, Math.min(2.6, iso.tZoom * (dist / iso.drag.pinch)));
+          isoKick();
+        }
+        iso.drag.pinch = dist;
+        return;
+      }
+      iso.tYaw += (e.clientX - iso.drag.x) * 0.010;
+      iso.drag.x = e.clientX;
+      iso.drag.y = e.clientY;
+      isoKick();
+      return;
+    }
     if (!drag) {
       if (view === "plan") {
         var hp = pointerPos(e);
@@ -935,7 +1133,9 @@
     }
   });
 
-  function endDrag() {
+  function endDrag(e) {
+    if (e && e.pointerId !== undefined) delete iso.pts[e.pointerId];
+    iso.drag = null;
     if (drag) { drag = null; renderBom(); }
   }
   canvas.addEventListener("pointerup", endDrag);
@@ -1075,6 +1275,10 @@
     getState: function () { return { room: room, items: items, view: view }; },
     catalog: CATALOG,
     byId: byId,
+    addItem: function (id, x, y) {
+      var p = typeof id === "string" ? byId(id) : id;
+      return p ? addItem(p, x, y) : false;
+    },
     render: function () { draw(); renderBom(); }
   };
 })();
