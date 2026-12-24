@@ -45,6 +45,8 @@
       toastEl = document.createElement("div");
       toastEl.className = "planner-toast";
       toastEl.setAttribute("role", "status");
+      toastEl.setAttribute("aria-live", "polite");
+      toastEl.setAttribute("aria-atomic", "true");
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = "";
@@ -98,7 +100,6 @@
     var p = it.p;
     return it.rot % 2 ? { w: p.d, d: p.w } : { w: p.w, d: p.d };
   }
-
   /* Footprints measured on the client's own 3D drawing (111.dwg, AC1032,
      converted to DXF and matched block by block against this catalogue).
      Each entry is the block's width and depth in metres where it agrees with
@@ -126,6 +127,7 @@
     if (!r) return d;
     return it.rot % 2 ? { w: r.d, d: r.w } : { w: r.w, d: r.d };
   }
+
 
   /* ---------------- doors and windows ----------------
      The client sets every opening: which wall, how far along it, and its size.
@@ -846,8 +848,8 @@
       html += "</div>";
     });
     if (!shown) {
-      html = '<div class="empty-state">' + (AR ? "لا يوجد منتج مطابق. جرّب كلمة أخرى أو" : "No matching product. Try another word or") +
-             ' <a href="' + (AR ? "" : "../") + 'quote.html">' + (AR ? "كلّمنا" : "contact us") + "</a>.</div>";
+      html = '<div class="empty-state" role="status">' + (AR ? "لا يوجد منتج مطابق. جرّب كلمة أخرى أو" : "No matching product. Try another word or") +
+             ' <a href="' + (AR ? "" : "../") + 'quote.html">' + (AR ? "تواصل معنا" : "contact us") + "</a>.</div>";
     }
     el.palette.innerHTML = html;
 
