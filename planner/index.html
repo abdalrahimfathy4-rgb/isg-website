@@ -19,12 +19,16 @@
     <meta property="og:locale" content="ar_EG" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "مخطط المعمل — ISG", "description": "مساحة عمل مخطط المعمل: ارسم الغرفة، أضف الأثاث والكابينات والأحواض، وبدّل بين العرض ثنائي وثلاثي الأبعاد، ثم جهّز طلب عرض السعر.", "applicationCategory": "DesignApplication", "operatingSystem": "Web", "url": "https://abdalrahimfathy4-rgb.github.io/isg-website/planner.html", "inLanguage": ["ar", "en"], "publisher": {"@type": "Organization", "name": "المجموعة العلمية المتكاملة ISG", "url": "https://abdalrahimfathy4-rgb.github.io/isg-website/"}}</script>
-    <link rel="stylesheet" href="./app.css" />
+    <link rel="icon" href="../assets/img/marks/isg-64.png" type="image/png" />
+    <link rel="stylesheet" href="./app.css?v=2" />
   </head>
   <body>
     <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">مخطط المعمل ثلاثي الأبعاد — المجموعة العلمية المتكاملة ISG</h1>
     <div id="root"></div>
-    <script>window.__ISG_LANG = /[?&]lang=en/.test(location.search) ? "en" : "ar";</script>
-    <script src="./app.js"></script>
+    <script>
+      window.__ISG_LANG = /[?&]lang=en/.test(location.search) ? "en" : "ar";
+      if (window.__ISG_LANG === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
+    </script>
+    <script src="./app.js?v=2"></script>
   </body>
 </html>
