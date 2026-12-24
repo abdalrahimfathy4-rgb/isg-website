@@ -118,8 +118,13 @@
       s.groups.forEach(function (g, i) {
         var p = g.p || {};
         var cm = function (v, mm) { return (v !== undefined && v !== null && String(v).length) ? String(v) : String(Math.round(mm / 10)); };
+        /* where the client's drawing measured the piece, the row carries the
+           measured width and depth so the CSV agrees with the plan and the 3D */
+        var md = window.ISGPlanner && window.ISGPlanner.measured ? window.ISGPlanner.measured(p) : null;
         rows.push([i + 1, AR() ? (p.ar || g.pid) : (p.en || g.pid), p.model || "",
-                   cm(p.wl, g.w), cm(p.dl, g.d), cm(p.hl, g.h), g.count,
+                   md ? (md.w * 100).toFixed(1) : cm(p.wl, g.w),
+                   md ? (md.d * 100).toFixed(1) : cm(p.dl, g.d),
+                   cm(p.hl, g.h), g.count,
                    g.price == null ? note : g.price, g.price == null ? note : g.price * g.count]);
       });
       rows.push([]);
@@ -154,10 +159,12 @@
         note: (window.ISG_CATALOG.meta || {}).note_ar || "",
         lines: (s.groups || []).map(function (g) {
           var p = g.p || {};
+          var md = window.ISGPlanner && window.ISGPlanner.measured ? window.ISGPlanner.measured(p) : null;
           return {
             name: AR() ? (p.ar || g.pid) : (p.en || g.pid),
             model: p.model || "",
-            size: cm(p.wl, g.w) + " × " + cm(p.dl, g.d) + " × " + cm(p.hl, g.h),
+            size: md ? (md.w.toFixed(2) + " × " + md.d.toFixed(2) + " m")
+                     : (cm(p.wl, g.w) + " × " + cm(p.dl, g.d) + " × " + cm(p.hl, g.h)),
             qty: g.count
           };
         })

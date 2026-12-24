@@ -127,6 +127,13 @@
     if (!r) return d;
     return it.rot % 2 ? { w: r.d, d: r.w } : { w: r.w, d: r.d };
   }
+  /* The measured footprint where the client's drawing confirms it, in metres.
+     Used by the cards, the item table, the print sheet and the CSV so what the
+     client reads matches what the model draws. */
+  function measuredDims(p) {
+    var r = p && REAL_DIMS[p.model];
+    return r ? { w: r.w, d: r.d } : null;
+  }
 
 
   /* ---------------- doors and windows ----------------
@@ -181,7 +188,10 @@
     return true;
   }
 
-  function snap(v) { return Math.round(v * 10) / 10; }
+  /* Snap step in metres. 0.10 by default; the toolbar can drop it to 5 cm or
+     1 cm for tight runs. Everything that snaps goes through snap(). */
+  var snapStep = 0.10;
+  function snap(v) { return Math.round(v / snapStep) * snapStep; }
 
   /* ------------------------------------------------------------- view */
   function metrics() {
@@ -240,6 +250,62 @@
     if (live && view === "plan") { window.requestAnimationFrame(animate); }
   }
 
+  /* A dimension in metres, printed the way a drawing prints it: two decimals
+     with the unit, Latin digits and an isolated "m" so Arabic does not reorder. */
+  function fmtLen(v) {
+    return (Math.round(v * 100) / 100).toFixed(2) + " m";
+  }
+  function dimLine(x1, y1, x2, y2, off, dir, label) {
+    var dx = dir === "h" ? 0 : off, dy = dir === "h" ? off : 0;
+    var a = { x: x1 + dx, y: y1 + dy }, b = { x: x2 + dx, y: y2 + dy };
+    ctx.save();
+    ctx.strokeStyle = "#6b7290";
+    ctx.fillStyle = "#6b7290";
+    ctx.lineWidth = 1;
+    // extension lines from the measured edge out to the dimension line
+    ctx.beginPath();
+    ctx.moveTo(x1, y1); ctx.lineTo(a.x + (dir === "h" ? 0 : 0), a.y);
+    ctx.moveTo(x2, y2); ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    // the dimension line itself with a tick at each end
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.beginPath();
+    if (dir === "h") {
+      ctx.moveTo(a.x, a.y - 4); ctx.lineTo(a.x, a.y + 4);
+      ctx.moveTo(b.x, b.y - 4); ctx.lineTo(b.x, b.y + 4);
+    } else {
+      ctx.moveTo(a.x - 4, a.y); ctx.lineTo(a.x + 4, a.y);
+      ctx.moveTo(b.x - 4, b.y); ctx.lineTo(b.x + 4, b.y);
+    }
+    ctx.stroke();
+    // the figure
+    ctx.font = "600 10px Tajawal, Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if ("direction" in ctx) ctx.direction = "ltr"; // keep "0.90 m" from flipping in Arabic
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    if (dir === "h") {
+      ctx.fillStyle = "#eef0f8";
+      var tw = ctx.measureText(label).width;
+      ctx.fillRect(mx - tw / 2 - 3, my - 7, tw + 6, 14);
+      ctx.fillStyle = "#4a5170";
+      ctx.fillText(label, mx, my);
+    } else {
+      ctx.save();
+      ctx.translate(mx - 10, my);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = "#eef0f8";
+      var th = ctx.measureText(label).width;
+      ctx.fillRect(-th / 2 - 3, -7, th + 6, 14);
+      ctx.fillStyle = "#4a5170";
+      ctx.fillText(label, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function drawPlan(cw, ch) {
     var m = metrics();
     m.W = cw; m.H = ch;
@@ -263,6 +329,16 @@
     ctx.strokeStyle = "#9aa2c4";
     ctx.lineWidth = 2;
     ctx.strokeRect(tl.x, tl.y, room.w * m.s, room.d * m.s);
+
+    // engineering dimension lines around the room: width below, depth on the left
+    dimLine(tl.x, tl.y + room.d * m.s, tl.x + room.w * m.s, tl.y + room.d * m.s, 30, "h", fmtLen(room.w));
+    dimLine(tl.x + room.w * m.s, tl.y, tl.x + room.w * m.s, tl.y + room.d * m.s, 34, "v", fmtLen(room.d));
+    // and on the selected item, so a piece can be checked against the room
+    if (selected && view === "plan") {
+      var ss = dims(selected), sp = toScreen(selected.x, selected.y, m);
+      dimLine(sp.x, sp.y + ss.d * m.s, sp.x + ss.w * m.s, sp.y + ss.d * m.s, 16, "h", fmtLen(ss.w));
+      dimLine(sp.x, sp.y, sp.x, sp.y + ss.d * m.s, -16, "v", fmtLen(ss.d));
+    }
 
     var nowMs = (window.performance || Date).now();
     var blocked = {};
@@ -351,17 +427,9 @@
       }
     });
 
-    // dimensions
-    ctx.direction = "ltr";
-    ctx.fillStyle = "#5a6480";
-    ctx.font = "600 12px Tajawal, Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(room.w + " m", tl.x + (room.w * m.s) / 2, tl.y - 10);
-    ctx.save();
-    ctx.translate(tl.x - 12, tl.y + (room.d * m.s) / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillText(room.d + " m", 0, 0);
-    ctx.restore();
+    // the room figures now live on the dimension lines drawn above, so the
+    // old floating labels are gone; this keeps the plan from printing each
+    // measurement twice in two different precisions
   }
 
   /* ------------------------------------------------ 3D view (isometric) */
@@ -458,6 +526,9 @@
       return "floor";
     }
     if (p.cat === "services") {
+      if (/^SVC-SPINE-C/.test(m)) return "spineCol";           // floor column, measured run
+      if (/^SVC-SPINE/.test(m)) return "spine";                // on the bench back, measured run
+      if (/^(GAGUA|GAIRE|GARGON|GNITRO|GVACIO|SVC-GAS|SVC-PWR)/.test(m)) return "outlet";
       if (/^GCA|^GCB/i.test(m)) return "gallery";              // service shelf over the bench
       if (/^CEM|Corner CEM/i.test(m)) return "spine";          // service strip, the corner one too
       if ((p.h || 0) > 1.5) return "tall";
@@ -554,6 +625,24 @@
       for (var sx = x0 + 0.12; sx < x1 - 0.08; sx += 0.22) {
         frontRect(sx - 0.03, h - 0.13, sx + 0.03, h - 0.05, yFace, "#8f97ad", null, 0);
       }
+    } else if (fam === "spineCol") {
+      // floor-standing service column: the measured run, from the floor to its
+      // mounting height, with valve plates along the front
+      box3(x0 + 0.02, y0 + 0.02, 0, x1 - 0.02, y1 - 0.02, 0.05, C3.plinth, edge);
+      box3(x0, y0, 0.05, x1, y1, h, C3.shell, edge);
+      box3(x0, y0, h - 0.05, x1, y1, h, C3.work, edge);
+      for (var vx = x0 + 0.14; vx < x1 - 0.10; vx += 0.30) {
+        frontRect(vx - 0.05, h * 0.55, vx + 0.05, h * 0.72, yFace, "#9aa1b4", edge, 0.8);
+        frontRect(vx - 0.03, h * 0.30, vx + 0.03, h * 0.40, yFace, "#b9c0d2", edge, 0.8);
+      }
+    } else if (fam === "outlet") {
+      /* A valve or socket, drawn where it is used: on the bench top (0.90 m) or
+         on the floor column when it stands beside one. h is the device height,
+         not a height above the floor. */
+      var zO = 0.90;
+      box3(x0, y0, zO, x1, y1, zO + h, C3.shell, edge);
+      frontRect(x0 + 0.015, zO + 0.02, x1 - 0.015, zO + h - 0.02, yFace, it.p.color || "#bcd6ee", edge, 1);
+      box3((x0 + x1) / 2 - 0.012, (y0 + y1) / 2 - 0.012, zO + h, (x0 + x1) / 2 + 0.012, (y0 + y1) / 2 + 0.012, zO + h + 0.06, C3.steel, edge);
     } else if (fam === "chair") {
       // five-star base with castors, gas column, seat, back, foot ring
       var ccx = (x0 + x1) / 2, ccy = (y0 + y1) / 2, rad = Math.min(w, dp) * 0.46;
@@ -628,7 +717,8 @@
 
     if (it === selected) {
       var p = isoP;
-      poly([p(x0, y0, h), p(x1, y0, h), p(x1, y1, h), p(x0, y1, h)], null, "#6b2f96", 2.5);
+      var zSel = fam === "outlet" ? 0.90 + h : h; // sockets sit on the bench top
+      poly([p(x0, y0, zSel), p(x1, y0, zSel), p(x1, y1, zSel), p(x0, y1, zSel)], null, "#6b2f96", 2.5);
     }
   }
 
@@ -842,6 +932,7 @@
                     '<b class="pal-code" dir="ltr">' + (p.model || "") + "</b>" +
                     '<span class="pal-dims" dir="ltr">' + dims + "</span>" +
                   "</span>" +
+                  (measuredDims(p) ? '<small class="pal-cat" dir="ltr">' + catText(p) + "</small>" : "") +
                   '<small class="pal-note">' + money(p.price) + "</small>" +
                 "</span></button>";
       });
@@ -871,6 +962,17 @@
 
   // W x D x H in cm exactly as printed; a printed range such as "75 / 90" stays a range
   function dimText(p) {
+    var md = measuredDims(p);
+    if (md) return md.w.toFixed(2) + " × " + md.d.toFixed(2) + " m";
+    var f = function (v, n) {
+      if (v !== undefined && v !== null && String(v).length) return String(v);
+      return String(Math.round(n * 100));
+    };
+    return f(p.wl, p.w) + " × " + f(p.dl, p.d) + " × " + f(p.hl, p.h);
+  }
+  /* The catalogue label, kept exactly as the catalogue prints it, for the
+     order reference under a card that now shows the measured size. */
+  function catText(p) {
     var f = function (v, n) {
       if (v !== undefined && v !== null && String(v).length) return String(v);
       return String(Math.round(n * 100));
@@ -1390,6 +1492,13 @@
   setView("plan");
 
   /* ---- public hooks for the export modules (added) ---- */
+  var snapSel = document.getElementById("snapStep");
+  if (snapSel) {
+    snapSel.addEventListener("change", function () {
+      snapStep = parseFloat(snapSel.value) || 0.10;
+    });
+  }
+
   window.ISGPlanner = {
     getState: function () { return { room: room, items: items, view: view }; },
     catalog: CATALOG,
@@ -1399,6 +1508,14 @@
       var p = typeof id === "string" ? byId(id) : id;
       return p ? addItem(p, x, y) : false;
     },
-    render: function () { draw(); renderBom(); }
+    render: function () { draw(); renderBom(); },
+    setSnap: function (step) {
+      var v = parseFloat(step);
+      if (!isFinite(v) || v <= 0) return snapStep;
+      snapStep = v;
+      return snapStep;
+    },
+    getSnap: function () { return snapStep; },
+    measured: function (p) { return measuredDims(typeof p === "string" ? byId(p) : p); }
   };
 })();

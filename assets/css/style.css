@@ -936,6 +936,7 @@ html[lang="en"] .card:hover .card__more::after{transform:translateX(4px)}
 .pal-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px}
 .pal-dims{direction:ltr;unicode-bidi:isolate;font-size:.75rem;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
 .pal-note{display:block;font-size:.7rem;color:var(--muted);margin-top:2px}
+.pal-cat{display:block;direction:ltr;unicode-bidi:isolate;font-size:.66rem;color:var(--muted);margin-top:1px;letter-spacing:.01em}
 .pal-item .pal-code{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.02em;
   color:var(--indigo);background:var(--mist,#eef0fa);border-radius:4px;padding:1px 4px;margin-inline-end:2px}
 .bom .code{font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
