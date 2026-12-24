@@ -27,6 +27,7 @@
     <div id="root"></div>
     <script>
       window.__ISG_LANG = /[?&]lang=en/.test(location.search) ? "en" : "ar";
+      window.__ISG_HOME = window.__ISG_LANG === "en" ? "../en/index.html" : "../index.html";
       if (window.__ISG_LANG === "en") { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; }
     </script>
     <script src="./app.js?v=2"></script>

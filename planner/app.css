@@ -5,3 +5,15 @@
   .arias-nav { width: auto; max-width: 1120px; }
   .arias-navlinks { overflow: visible; }
 }
+
+/* ISG: dimension and reference values are Latin runs; isolate them LTR so an
+   Arabic paragraph does not reverse "6 x 8 x 2.8 m" into "m 2.8 x 8 x 6" */
+.arias-summary-line strong,
+.arias-summary-list li em,
+.arias-a4-value,
+.arias-rfq-dims,
+.arias-size-dims,
+.arias-tool-dim {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
