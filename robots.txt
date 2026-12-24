@@ -1,2 +1,7 @@
+# ISG - Integrated Scientific Group
+# Staging preview: crawling allowed, indexing blocked by a noindex
+# meta tag on every page until the owner approves publishing.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://www.isg-egy.com/sitemap.xml

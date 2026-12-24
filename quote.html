@@ -9,6 +9,8 @@
 <meta property="og:url" content="https://www.isg-egy.com/quote.html"><link rel="alternate" hreflang="ar" href="https://www.isg-egy.com/quote.html">
 <link rel="alternate" hreflang="en" href="https://www.isg-egy.com/en/quote.html">
 <link rel="alternate" hreflang="x-default" href="https://www.isg-egy.com/quote.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"المجموعة العلمية المتكاملة","alternateName":"ISG","url":"https://www.isg-egy.com","logo":"https://www.isg-egy.com/assets/img/marks/isg-240.png","email":"Info@isg-egy.com","telephone":"+201026007171","address":{"@type":"PostalAddress","streetAddress":"68 شارع عمر بن الخطاب، الألماظة، مصر الجديدة، القاهرة","addressLocality":"القاهرة","addressCountry":"EG"},"areaServed":[{"@type":"Country","name":"مصر"},{"@type":"Country","name":"أوغندا"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://www.isg-egy.com/"},{"@type":"ListItem","position":2,"name":"اطلب عرض سعر","item":"https://www.isg-egy.com/quote.html"}]}</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1424" media="(prefers-color-scheme: dark)">
 <script>try{if(localStorage.getItem("isg-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
@@ -21,7 +23,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="preload" as="image" href="assets/img/proj-ejust.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=6">
 </head>
 <body>
 <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -67,20 +69,21 @@
 <section class="section"><div class="container"><div class="contact-grid">
   <form class="form" id="quoteForm" novalidate>
     <div class="form-row">
-      <div class="field"><label for="q-name">الاسم</label><input id="q-name" name="name" autocomplete="name" required></div>
-      <div class="field"><label for="q-org">الجهة / الشركة</label><input id="q-org" name="org"></div>
+      <div class="field"><label for="q-name">الاسم</label><input id="q-name" name="name" autocomplete="name" required aria-describedby="q-name-err"><span class="field-error" id="q-name-err" aria-live="polite"></span></div>
+      <div class="field"><label for="q-org">الجهة / الشركة</label><input id="q-org" name="org" aria-describedby="q-org-err"><span class="field-error" id="q-org-err" aria-live="polite"></span></div>
     </div>
     <div class="form-row">
-      <div class="field"><label for="q-phone">رقم الموبايل</label><input id="q-phone" name="phone" inputmode="tel" autocomplete="tel"></div>
-      <div class="field"><label for="q-email">البريد الإلكتروني</label><input id="q-email" name="email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="q-phone">رقم الموبايل</label><input id="q-phone" name="phone" inputmode="tel" autocomplete="tel" aria-describedby="q-phone-err"><span class="field-error" id="q-phone-err" aria-live="polite"></span></div>
+      <div class="field"><label for="q-email">البريد الإلكتروني</label><input id="q-email" name="email" type="email" autocomplete="email" aria-describedby="q-email-err"><span class="field-error" id="q-email-err" aria-live="polite"></span></div>
     </div>
     <div class="form-row">
-      <div class="field"><label for="q-type">نوع المشروع</label><select id="q-type" name="type"><option value="">اختر</option><option>معمل طبي / تحاليل</option><option>معمل جامعي / تعليمي</option><option>معمل صناعي</option><option>مستشفى / عيادة</option><option>عيادة أو معمل أسنان</option><option>غرفة عمليات</option><option>أخرى</option></select></div>
-      <div class="field"><label for="q-city">المدينة</label><input id="q-city" name="city"></div>
+      <div class="field"><label for="q-type">نوع المشروع</label><select id="q-type" name="type" aria-describedby="q-type-err"><option value="">اختر</option><option>معمل طبي / تحاليل</option><option>معمل جامعي / تعليمي</option><option>معمل صناعي</option><option>مستشفى / عيادة</option><option>عيادة أو معمل أسنان</option><option>غرفة عمليات</option><option>أخرى</option></select><span class="field-error" id="q-type-err" aria-live="polite"></span></div>
+      <div class="field"><label for="q-city">المدينة</label><input id="q-city" name="city" aria-describedby="q-city-err"><span class="field-error" id="q-city-err" aria-live="polite"></span></div>
     </div>
-    <div class="field"><label for="q-area">المساحة التقريبية (م²)</label><input id="q-area" name="area" inputmode="numeric"></div>
-    <div class="field"><label for="q-notes">تفاصيل إضافية</label><textarea id="q-notes" name="notes"></textarea></div>
-    <div><button class="btn" type="submit">جهّز الرسالة</button></div>
+    <div class="field"><label for="q-area">المساحة التقريبية (م²)</label><input id="q-area" name="area" inputmode="numeric" aria-describedby="q-area-err"><span class="field-error" id="q-area-err" aria-live="polite"></span></div>
+    <div class="field"><label for="q-notes">تفاصيل إضافية</label><textarea id="q-notes" name="notes" aria-describedby="q-notes-err"></textarea><span class="field-error" id="q-notes-err" aria-live="polite"></span></div>
+    <div class="hp" aria-hidden="true"><label for="q-website">Website</label><input id="q-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div><button class="btn" type="submit">إرسال الطلب</button></div>
     <p class="form-note">الموقع تعريفي بلا خادم، لذا يفتح الزر برنامج البريد لديك برسالة جاهزة — أو اتصل بنا مباشرة.</p>
     <div class="form-status" id="quoteStatus" role="status"></div>
   </form>
@@ -131,6 +134,6 @@
   </div>
 </footer>
 <script src="assets/js/motion.js?v=5" defer></script>
-<script src="assets/js/app.js?v=5" defer></script>
+<script src="assets/js/app.js?v=6" defer></script>
 </body>
 </html>

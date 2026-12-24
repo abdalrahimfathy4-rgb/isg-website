@@ -4,24 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مخطط المعمل — جرّب توزيع المعمل بنفسك | ISG</title>
-<meta name="description" content="أداة مجانية لتخطيط المعمل: اختر البنشات والكابينات والفوم هود، ورتبها على المخطط، واطلع على العرض ثلاثي الأبعاد، واطبع عرضًا مبدئيًا.">
+<meta name="description" content="أداة مجانية لتخطيط المعمل: اختر البنشات والكابينات وفيوم هود، ورتبها على المخطط، واطلع على العرض ثلاثي الأبعاد، واطبع عرضًا مبدئيًا.">
 <meta name="robots" content="noindex, nofollow"><link rel="canonical" href="https://www.isg-egy.com/planner.html">
 <meta property="og:url" content="https://www.isg-egy.com/planner.html"><link rel="alternate" hreflang="ar" href="https://www.isg-egy.com/planner.html">
 <link rel="alternate" hreflang="en" href="https://www.isg-egy.com/en/planner.html">
 <link rel="alternate" hreflang="x-default" href="https://www.isg-egy.com/planner.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"المجموعة العلمية المتكاملة","alternateName":"ISG","url":"https://www.isg-egy.com","logo":"https://www.isg-egy.com/assets/img/marks/isg-240.png","email":"Info@isg-egy.com","telephone":"+201026007171","address":{"@type":"PostalAddress","streetAddress":"68 شارع عمر بن الخطاب، الألماظة، مصر الجديدة، القاهرة","addressLocality":"القاهرة","addressCountry":"EG"},"areaServed":[{"@type":"Country","name":"مصر"},{"@type":"Country","name":"أوغندا"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://www.isg-egy.com/"},{"@type":"ListItem","position":2,"name":"مخطط المعمل","item":"https://www.isg-egy.com/planner.html"}]}</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1424" media="(prefers-color-scheme: dark)">
 <script>try{if(localStorage.getItem("isg-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="مخطط المعمل — جرّب توزيع المعمل بنفسك | ISG">
-<meta property="og:description" content="أداة مجانية لتخطيط المعمل: اختر البنشات والكابينات والفوم هود، ورتبها على المخطط، واطلع على العرض ثلاثي الأبعاد، واطبع عرضًا مبدئيًا.">
+<meta property="og:description" content="أداة مجانية لتخطيط المعمل: اختر البنشات والكابينات وفيوم هود، ورتبها على المخطط، واطلع على العرض ثلاثي الأبعاد، واطبع عرضًا مبدئيًا.">
 <meta property="og:image" content="https://www.isg-egy.com/assets/img/proj-petro-1.webp">
 <link rel="icon" href="assets/img/favicon-64.png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="preload" as="image" href="assets/img/proj-petro-1.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=6">
 </head>
 <body>
 <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -85,7 +87,7 @@
       </div>
       <div class="pal-chips" id="palChips" role="group" aria-label="أقسام المنتجات"></div>
       <div class="palette" id="palette"></div>
-      <p class="pal-foot">مش لاقي منتج؟ <a href="quote.html">كلّمنا</a></p>
+      <p class="pal-foot">لم تجد المنتج المطلوب؟ <a href="quote.html">تواصل معنا</a></p>
       <div class="badge-note" style="margin-top:10px">الأسعار تُعرض بعد اعتماد الإدارة</div>
     </aside>
 
@@ -112,7 +114,7 @@
       <div class="empty-state" id="bomEmpty">لم تُضف أي عنصر بعد. اسحب أي عنصر من القائمة إلى المخطط.</div>
       <div class="total"><span>الإجمالي التقديري</span><b id="totalPrice">0</b></div>
       <div class="btn-row" style="margin-top:16px">
-        <button class="btn btn--sm" type="button" id="btnPrint">اطبع عرض السعر</button>
+        <button class="btn btn--sm" type="button" id="btnPrint">طباعة العرض المبدئي</button>
       </div>
       <div class="btn-row" style="margin-top:8px;display:grid;gap:8px">
         <button class="btn btn--sm" type="button" id="btnToQuote">اطلب عرض سعر لهذا المخطط</button>
@@ -123,9 +125,12 @@
         <button class="btn btn--sm" type="button" id="btnCsv">تصدير جدول العناصر CSV</button>
       </div>
       <div style="margin-top:12px;display:grid;gap:6px">
-        <input id="qClient" class="input" type="text" placeholder="اسم العميل">
-        <input id="qCompany" class="input" type="text" placeholder="الجهة / الشركة">
-        <input id="qProject" class="input" type="text" placeholder="اسم المشروع">
+        <label class="field-label" for="qClient">اسم العميل</label>
+        <input id="qClient" name="client" class="input" type="text" placeholder="اسم العميل" autocomplete="name">
+        <label class="field-label" for="qCompany">الجهة / الشركة</label>
+        <input id="qCompany" name="company" class="input" type="text" placeholder="الجهة / الشركة" autocomplete="organization">
+        <label class="field-label" for="qProject">اسم المشروع</label>
+        <input id="qProject" name="project" class="input" type="text" placeholder="اسم المشروع">
       </div>
       <p class="planner-help">الأسعار تُعرض بعد اعتماد الإدارة</p>
     </aside>
@@ -203,6 +208,6 @@
   </div>
 </footer>
 <script src="assets/js/motion.js?v=5" defer></script>
-<script src="assets/js/app.js?v=5" defer></script>
+<script src="assets/js/app.js?v=6" defer></script>
 </body>
 </html>

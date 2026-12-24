@@ -1714,3 +1714,15 @@ html.anim .pcard.is-tilt{transition:transform .18s ease-out}
   .site-header .nav.is-open>li>a{font-size:1rem;padding:14px 12px}
   .nav.is-open .sub{box-shadow:none;border:0;border-radius:0;padding:0 12px;background:transparent}
 }
+
+/* ---- forms: inline validation, states, honeypot ------------------------- */
+.field-error{display:block;min-height:0;font-size:.78rem;font-weight:600;color:#b42318;line-height:1.5}
+.field-error:empty{display:none}
+.field.is-invalid input,.field.is-invalid select,.field.is-invalid textarea{
+  border-color:#d92d20;box-shadow:0 0 0 3px rgba(217,45,32,.12)}
+.field.is-invalid label{color:#b42318}
+.form-status.is-err{display:block;background:#fdf1f0;border:1px solid #f3c2bd;color:#b42318}
+.form-status.is-busy{display:block;background:var(--mist);border:1px solid var(--line-strong);color:var(--ink-600)}
+.form-status[role="alert"]{font-weight:600}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.field-label{display:block;font-size:.78rem;font-weight:600;color:var(--ink-600);margin:10px 0 -4px}

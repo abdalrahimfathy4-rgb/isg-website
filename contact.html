@@ -9,6 +9,8 @@
 <meta property="og:url" content="https://www.isg-egy.com/contact.html"><link rel="alternate" hreflang="ar" href="https://www.isg-egy.com/contact.html">
 <link rel="alternate" hreflang="en" href="https://www.isg-egy.com/en/contact.html">
 <link rel="alternate" hreflang="x-default" href="https://www.isg-egy.com/contact.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"المجموعة العلمية المتكاملة","alternateName":"ISG","url":"https://www.isg-egy.com","logo":"https://www.isg-egy.com/assets/img/marks/isg-240.png","email":"Info@isg-egy.com","telephone":"+201026007171","address":{"@type":"PostalAddress","streetAddress":"68 شارع عمر بن الخطاب، الألماظة، مصر الجديدة، القاهرة","addressLocality":"القاهرة","addressCountry":"EG"},"areaServed":[{"@type":"Country","name":"مصر"},{"@type":"Country","name":"أوغندا"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://www.isg-egy.com/"},{"@type":"ListItem","position":2,"name":"تواصل معنا","item":"https://www.isg-egy.com/contact.html"}]}</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1424" media="(prefers-color-scheme: dark)">
 <script>try{if(localStorage.getItem("isg-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
@@ -21,7 +23,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="preload" as="image" href="assets/img/proj-kodais.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=6">
 </head>
 <body>
 <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -81,12 +83,13 @@
     </div>
   </div>
   <div>
-    <h2 style="font-size:1.35rem;margin-bottom:18px">ابعت رسالة</h2>
+    <h2 style="font-size:1.35rem;margin-bottom:18px">أرسل رسالة</h2>
     <form class="form" id="contactForm" novalidate>
-      <div class="field"><label for="c-name">الاسم</label><input id="c-name" name="name" required></div>
-      <div class="field"><label for="c-email">البريد الإلكتروني</label><input id="c-email" name="email" type="email"></div>
-      <div class="field"><label for="c-body">الرسالة</label><textarea id="c-body" name="body" required></textarea></div>
-      <div><button class="btn" type="submit">جهّز الرسالة</button></div>
+      <div class="field"><label for="c-name">الاسم</label><input id="c-name" name="name" required aria-describedby="c-name-err"><span class="field-error" id="c-name-err" aria-live="polite"></span></div>
+      <div class="field"><label for="c-email">البريد الإلكتروني</label><input id="c-email" name="email" type="email" aria-describedby="c-email-err"><span class="field-error" id="c-email-err" aria-live="polite"></span></div>
+      <div class="field"><label for="c-body">الرسالة</label><textarea id="c-body" name="body" required aria-describedby="c-body-err"></textarea><span class="field-error" id="c-body-err" aria-live="polite"></span></div>
+      <div class="hp" aria-hidden="true"><label for="q-website">Website</label><input id="q-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div><button class="btn" type="submit">إرسال الطلب</button></div>
       <p class="form-note">تُجهَّز الرسالة في برنامج البريد لديك (الموقع بلا خادم).</p>
       <div class="form-status" id="contactStatus" role="status"></div>
     </form>
@@ -126,6 +129,6 @@
   </div>
 </footer>
 <script src="assets/js/motion.js?v=5" defer></script>
-<script src="assets/js/app.js?v=5" defer></script>
+<script src="assets/js/app.js?v=6" defer></script>
 </body>
 </html>

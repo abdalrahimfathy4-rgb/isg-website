@@ -45,6 +45,8 @@
       toastEl = document.createElement("div");
       toastEl.className = "planner-toast";
       toastEl.setAttribute("role", "status");
+      toastEl.setAttribute("aria-live", "polite");
+      toastEl.setAttribute("aria-atomic", "true");
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = "";
@@ -818,8 +820,8 @@
       html += "</div>";
     });
     if (!shown) {
-      html = '<div class="empty-state">' + (AR ? "لا يوجد منتج مطابق. جرّب كلمة أخرى أو" : "No matching product. Try another word or") +
-             ' <a href="' + (AR ? "" : "../") + 'quote.html">' + (AR ? "كلّمنا" : "contact us") + "</a>.</div>";
+      html = '<div class="empty-state" role="status">' + (AR ? "لا يوجد منتج مطابق. جرّب كلمة أخرى أو" : "No matching product. Try another word or") +
+             ' <a href="' + (AR ? "" : "../") + 'quote.html">' + (AR ? "تواصل معنا" : "contact us") + "</a>.</div>";
     }
     el.palette.innerHTML = html;
 
