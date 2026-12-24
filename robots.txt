@@ -4,4 +4,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.isg-egy.com/sitemap.xml
+Sitemap: https://abdalrahimfathy4-rgb.github.io/isg-website/sitemap.xml
