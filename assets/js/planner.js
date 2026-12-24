@@ -412,19 +412,32 @@
   }
 
   function familyOf(p) {
-    var m = String(p.model || "");
-    if (p.cat === "hoods") return /ARS|CLASSIC|Type 90|CABINET/i.test(m) ? "safety" : "hood";
+    var m = String(p.model || ""), nm = String(p.ar || "") + " " + String(p.en || "");
+    if (p.cat === "hoods") {
+      if (/^UTS/i.test(m)) return "ubench";                    // safety cabinet under a bench
+      if (/^CLASSIC|^Gas Storage/i.test(m)) return "flammable"; // solid-door Type 90 / gas cabinet
+      if (/^ARS|^Class II/i.test(m)) return "safety";           // biosafety cabinet, glass sash
+      return "hood";
+    }
     if (p.cat === "benches") return "bench";
     if (p.cat === "storage") {
       if (/^WCAB|^90V$|^90B$|^120V$|^120B$/.test(m)) return "wall";
       if (/^MCAB|^CAS1|^CAB4-1PR|بعجل|متحركة/.test(m)) return "mobile";
+      if (/^2P0V/.test(m)) return "tallSolid";
       if ((p.h || 0) > 1.5) return "tall";
       return "floor";
     }
     if (p.cat === "services") {
+      if (/^GCA|^GCB/i.test(m)) return "gallery";              // service shelf over the bench
+      if (/^CEM|Corner CEM/i.test(m)) return "spine";          // service strip, the corner one too
       if ((p.h || 0) > 1.5) return "tall";
       if ((p.d || 1) < 0.2) return "spine";
       return "sink";
+    }
+    if (p.cat === "accessories") {
+      if (/chair|كرسي/i.test(m + " " + nm)) return "chair";
+      if (/shower|دش/i.test(m + " " + nm)) return "shower";
+      if (/arm|ذراع/i.test(m + " " + nm)) return "arm";
     }
     return "accessory";
   }
@@ -511,6 +524,73 @@
       for (var sx = x0 + 0.12; sx < x1 - 0.08; sx += 0.22) {
         frontRect(sx - 0.03, h - 0.13, sx + 0.03, h - 0.05, yFace, "#8f97ad", null, 0);
       }
+    } else if (fam === "chair") {
+      // five-star base with castors, gas column, seat, back, foot ring
+      var ccx = (x0 + x1) / 2, ccy = (y0 + y1) / 2, rad = Math.min(w, dp) * 0.46;
+      for (var li = 0; li < 5; li++) {
+        var ang = li * Math.PI * 2 / 5 + 0.3;
+        var lx = ccx + Math.cos(ang) * rad, ly = ccy + Math.sin(ang) * rad;
+        poly([isoP(ccx - 0.02, ccy - 0.02, 0.09), isoP(ccx + 0.02, ccy + 0.02, 0.09),
+              isoP(lx + 0.02, ly + 0.02, 0.02), isoP(lx - 0.02, ly - 0.02, 0.02)], C3.steel, edge, 0.8);
+        var cq = isoP(lx, ly, 0.02);
+        ctx.beginPath();
+        ctx.ellipse(cq.x, cq.y, 0.035 * IP.s * 0.9, 0.035 * IP.s * 0.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#5c6173"; ctx.fill();
+      }
+      box3(ccx - 0.03, ccy - 0.03, 0.06, ccx + 0.03, ccy + 0.03, 0.44, C3.steel, edge);
+      box3(ccx - 0.03, ccy - 0.03, 0.24, ccx + 0.03, ccy + 0.03, 0.27, C3.handle, edge); // foot-ring hub
+      var seatR = Math.min(w, dp) * 0.42;
+      box3(ccx - seatR, ccy - seatR, 0.44, ccx + seatR, ccy + seatR, 0.50, C3.work, edge);
+      box3(ccx - seatR, ccy - seatR, 0.50, ccx + seatR, ccy + seatR, 0.53, "#4a4d63", edge);
+      var backZ0 = Math.max(0.60, h - 0.62), backZ1 = Math.min(h, backZ0 + 0.52);
+      box3(ccx - seatR, yFace - 0.05, backZ0, ccx + seatR, yFace, backZ1, "#4a4d63", edge);
+      box3(ccx - 0.04, yFace - 0.05, 0.50, ccx + 0.04, yFace, backZ0, C3.steel, edge);
+    } else if (fam === "shower") {
+      // emergency shower: riser, shower head, pull rod, eyewash bowl
+      var bx = x0 + 0.06, by = y0 + 0.06;
+      box3(bx, by, 0, bx + 0.09, by + 0.09, h - 0.18, C3.steel, edge);
+      box3(bx - 0.16, by - 0.16, h - 0.18, bx + 0.25, by + 0.25, h - 0.10, C3.steel, edge);
+      box3(bx - 0.10, by - 0.10, h - 0.26, bx + 0.19, by + 0.19, h - 0.18, "#aeb5c4", edge);
+      // pull rod with a triangle handle
+      box3(bx + 0.11, by + 0.02, 0.95, bx + 0.14, by + 0.05, h - 0.26, C3.handle, edge);
+      poly([isoP(bx + 0.05, by + 0.02, 0.95), isoP(bx + 0.20, by + 0.02, 0.95),
+            isoP(bx + 0.125, by + 0.02, 0.78)], "#6b7285", edge, 0.8);
+      // eyewash bowl on the front of the riser
+      box3(bx - 0.02, yFace - 0.30, 0.92, bx + 0.26, yFace - 0.02, 1.00, C3.shell, edge);
+      topRect(1.005, bx + 0.02, yFace - 0.26, bx + 0.22, yFace - 0.06, "#9aa1b4", "#7b8296", 0.8);
+      box3(bx + 0.10, yFace - 0.26, 1.00, bx + 0.14, yFace - 0.22, 1.08, C3.steel, edge);
+    } else if (fam === "arm") {
+      // articulated extraction arm: post, two tubes, hood mouth
+      var ax = x0 + w * 0.35, ay = y0 + 0.04;
+      box3(ax - 0.04, ay, 0, ax + 0.04, ay + 0.08, h * 0.62, C3.steel, edge);
+      box3(ax - 0.03, ay - 0.02, h * 0.60, ax + 0.03, ay + dp * 0.45, h * 0.66, C3.handle, edge);
+      box3(ax - 0.03, ay + dp * 0.40, h * 0.54, ax + 0.03, ay + dp * 0.82, h * 0.60, C3.handle, edge);
+      box3(ax - 0.13, ay + dp * 0.78, h * 0.42, ax + 0.13, ay + dp * 0.98, h * 0.56, C3.shell, edge);
+      topRect(h * 0.56, ax - 0.10, ay + dp * 0.80, ax + 0.10, ay + dp * 0.96, "#9aa1b4", edge, 0.8);
+    } else if (fam === "ubench") {
+      // safety cabinet that lives under a bench: solid doors, vent, no duct
+      box3(x0 + 0.02, y0 + 0.02, 0, x1 - 0.02, y1 - 0.02, h, C3.shell, edge);
+      doorFronts(x0 + 0.03, x1 - 0.03, 0.04, h - 0.04, yFace);
+      frontRect(x0 + 0.08, h - 0.10, x1 - 0.08, h - 0.05, yFace, "#aab1c2", null, 0.8);
+    } else if (fam === "flammable") {
+      // Type 90 / gas cabinet: solid doors, vent grille, warning band
+      box3(x0 + 0.02, y0 + 0.02, 0, x1 - 0.02, y1 - 0.02, h, C3.shell, edge);
+      doorFronts(x0 + 0.03, x1 - 0.03, 0.05, h - 0.10, yFace);
+      frontRect(x0 + 0.03, h - 0.09, x1 - 0.03, h - 0.04, yFace, "#d9b44a", null, 0.8);
+      frontRect(x0 + 0.06, 0.14, x0 + 0.24, 0.24, yFace, "#aab1c2", null, 0.8);
+    } else if (fam === "tallSolid") {
+      box3(x0 + 0.03, y0 + 0.03, 0, x1 - 0.03, y1 - 0.03, 0.06, C3.plinth, edge);
+      box3(x0, y0, 0.06, x1, y1, h, C3.shell, edge);
+      doorFronts(x0 + 0.012, x1 - 0.012, 0.10, h - 0.04, yFace);
+    } else if (fam === "gallery") {
+      // open service shelving over the bench: side panels, shelves, back rail
+      box3(x0, y0, h - 0.05, x1, y1, h, C3.shell, edge);
+      box3(x0, y0, 0, x0 + 0.03, y1, h - 0.05, C3.steel, edge);
+      box3(x1 - 0.03, y0, 0, x1, y1, h - 0.05, C3.steel, edge);
+      box3(x0, y0, 0, x1, y0 + 0.02, h - 0.05, shadeColor(C3.shell, -10), edge);
+      [0.02, 0.45, 0.90, 1.35, 1.80].forEach(function (sz) {
+        if (sz < h - 0.08) box3(x0, y0, sz, x1, y1, sz + 0.03, C3.shell, edge);
+      });
     } else {
       box3(x0, y0, 0, x1, y1, h, C3.shell, edge);
       frontRect(x0 + 0.03, h * 0.45, x1 - 0.03, h * 0.55, yFace, shadeColor(C3.shell, -18), edge, 1);
@@ -1284,6 +1364,7 @@
     getState: function () { return { room: room, items: items, view: view }; },
     catalog: CATALOG,
     byId: byId,
+    family: function (p) { return familyOf(typeof p === "string" ? byId(p) : p); },
     addItem: function (id, x, y) {
       var p = typeof id === "string" ? byId(id) : id;
       return p ? addItem(p, x, y) : false;
