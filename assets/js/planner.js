@@ -45,8 +45,6 @@
       toastEl = document.createElement("div");
       toastEl.className = "planner-toast";
       toastEl.setAttribute("role", "status");
-      toastEl.setAttribute("aria-live", "polite");
-      toastEl.setAttribute("aria-atomic", "true");
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = "";
@@ -99,6 +97,34 @@
   function dims(it) {
     var p = it.p;
     return it.rot % 2 ? { w: p.d, d: p.w } : { w: p.w, d: p.d };
+  }
+
+  /* Footprints measured on the client's own 3D drawing (111.dwg, AC1032,
+     converted to DXF and matched block by block against this catalogue).
+     Each entry is the block's width and depth in metres where it agrees with
+     the catalogue to within 2 cm - so the catalogue stays the source of truth
+     and only the 3D model is drawn on the measured footprint. Height cannot be
+     read from the drawing's linework (the solids are ACIS), so height stays the
+     catalogue value. */
+  var REAL_DIMS = {
+    "BB-900": { w: 0.900, d: 0.750 },
+    "BB-1200": { w: 1.201, d: 0.750 },
+    "MBE-1500": { w: 1.500, d: 0.750 },
+    "IBE-1800": { w: 1.814, d: 1.509 },
+    "Laboratory Corner Bench": { w: 0.752, d: 0.754 },
+    "AR-FH-WI-150": { w: 1.500, d: 1.000 },
+    "CAS1-ND4-90-90": { w: 0.900, d: 0.487 },
+    "CLASSIC standard L": { w: 0.900, d: 0.620 },
+    "CLASSIC standard XL": { w: 1.201, d: 0.620 },
+    "Gas Storage Cabinet M": { w: 0.900, d: 0.600 },
+    "Gas Storage Cabinet L": { w: 1.201, d: 0.600 },
+    "ESD Polyurethane Laboratory Chair": { w: 0.603, d: 0.601 }
+  };
+  function dims3(it) {
+    var d = dims(it);
+    var r = REAL_DIMS[it.p.model];
+    if (!r) return d;
+    return it.rot % 2 ? { w: r.d, d: r.w } : { w: r.w, d: r.d };
   }
 
   /* ---------------- doors and windows ----------------
@@ -445,7 +471,7 @@
   }
 
   function drawItem3(it) {
-    var d = dims(it);
+    var d = dims3(it);
     var x0 = it.x, y0 = it.y, x1 = it.x + d.w, y1 = it.y + d.d, h = it.p.h || 0.9;
     var w = x1 - x0, dp = y1 - y0;
     var fam = familyOf(it.p);
@@ -820,8 +846,8 @@
       html += "</div>";
     });
     if (!shown) {
-      html = '<div class="empty-state" role="status">' + (AR ? "لا يوجد منتج مطابق. جرّب كلمة أخرى أو" : "No matching product. Try another word or") +
-             ' <a href="' + (AR ? "" : "../") + 'quote.html">' + (AR ? "تواصل معنا" : "contact us") + "</a>.</div>";
+      html = '<div class="empty-state">' + (AR ? "لا يوجد منتج مطابق. جرّب كلمة أخرى أو" : "No matching product. Try another word or") +
+             ' <a href="' + (AR ? "" : "../") + 'quote.html">' + (AR ? "كلّمنا" : "contact us") + "</a>.</div>";
     }
     el.palette.innerHTML = html;
 
